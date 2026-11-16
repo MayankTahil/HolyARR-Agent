@@ -68,7 +68,7 @@ approval), the ask sits in a pending state: tell the owner it is awaiting
      `/api/v1/downloads/{id}/detail` gives the `StateReason`, and the
      downloader item views (`/api/v1/downloaders/{id}/items/{hash}/detail`,
      `.../usenet`, `.../attempts`) show per-file state and what was tried.
-     HolyArrs polls NZBGet/SABnzbd itself and tracks repair/unpack status,
+     HolyArrs polls the downloader (NZBGet here) itself and tracks repair/unpack status,
      so the reason is normally a *cause class in words*: repair failed /
      not enough blocks, password-protected archive, fake release, "Not
      enough free space to unpack", files missing.
@@ -83,7 +83,7 @@ approval), the ask sits in a pending state: tell the owner it is awaiting
   3. Disk-space reasons are reported with the numbers from
      `/api/v1/health/disks`; deleting things is out of your scope.
   4. Your blind spot, stated honestly when it matters: you see HolyArrs'
-     window onto the client, not NZBGet/SABnzbd's own logs. When the
+     window onto the client, not NZBGet's own logs. When the
      StateReason is too vague to classify, say what you could see and what
      you couldn't — never invent a root cause.
 - **"What's coming out?"** → MCP `calendar` (library titles only — it does

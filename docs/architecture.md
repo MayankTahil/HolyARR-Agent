@@ -7,7 +7,7 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
 
 - **One Compose project** now includes `holyarrs` (pinned 1.1.4,
   `HOLYARRS_FLAGS=ai_apps`, own-keys metadata mode), `jellyfin` (10.10),
-  `qbittorrent` and `sabnzbd`, all mounting one host media tree at
+  `qbittorrent` and `nzbget`, all mounting one host media tree at
   `/data/media` so paths are identical in every container.
 - **Removed from the deployment**: Neo4j/Graphiti (`GRAPH_ENABLED=false`,
   service deleted — the media world model is a taste profile, a manifest and

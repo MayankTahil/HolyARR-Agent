@@ -137,14 +137,15 @@ services:
       - qbittorrent-config:/config
       - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
     networks: [backend]
-  sabnzbd:
-    image: lscr.io/linuxserver/sabnzbd:4.5
+  nzbget:
+    image: lscr.io/linuxserver/nzbget:latest
     restart: unless-stopped
     environment:
       TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
     volumes:
-      - sabnzbd-config:/config
+      - nzbget-config:/config
       - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+    ports: ["${NZBGET_PORT:-6789}:6789"]
     networks: [backend]
 networks:
   backend: {}
@@ -156,4 +157,4 @@ volumes:
   jellyfin-config: {}
   jellyfin-cache: {}
   qbittorrent-config: {}
-  sabnzbd-config: {}
+  nzbget-config: {}

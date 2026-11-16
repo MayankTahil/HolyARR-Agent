@@ -24,7 +24,7 @@ mkdir -p media-data/{movies,tv,music,downloads,trailers}
 
 Two one-time setups in the web UIs, about ten minutes:
 
-1. **HolyArrs** (`http://your-server:6262`) — add the `/data/media/...` library folders, your Sources, and the download clients (qBittorrent and SABnzbd are already running in the stack). Set your Pick rules. Link Jellyfin under Media servers so imports refresh it automatically. Then switch on **Settings → AI apps → "Let AI apps connect"** and make an **AI key**, and make a **read+write API key** under Settings → API.
+1. **HolyArrs** (`http://your-server:6262`) — add the `/data/media/...` library folders, your Sources, and the download clients (qBittorrent and NZBGet are already running in the stack). Set your Pick rules. Link Jellyfin under Media servers so imports refresh it automatically. Then switch on **Settings → AI apps → "Let AI apps connect"** and make an **AI key**, and make a **read+write API key** under Settings → API.
 2. **Jellyfin** (`http://your-server:8096`) — add libraries over the same folders, including a **Fresh Trailers** library (home-videos type, folder `/data/media/trailers`). Make an API key and note your user ID.
 
 Put those keys and a TMDB read token in `.env` (sections 2–3), restart, and verify the whole installation — inputs, folders, both backends, even the MCP handshake and the exact tool set the agent expects:
@@ -96,7 +96,7 @@ One Compose project, one shared `/data/media` tree mounted at the same path in e
 | `dreamer` | The scheduler: nightly curation, the 15-minute watcher, reflection over viewing signals |
 | `holyarrs` | The media service (pinned release; AI apps enabled; own-keys metadata mode by default, so nothing depends on a hosted metadata server) |
 | `jellyfin` | The library and the only screen |
-| `qbittorrent` · `sabnzbd` | Download clients, driven by HolyArrs as usual |
+| `qbittorrent` · `nzbget` | Download clients, driven by HolyArrs as usual |
 
 The agent's knowledge of its world is deliberately small and inspectable: HolyArrs' seven MCP tools for the conversational core, typed tools over the HolyArrs and Jellyfin APIs for the rest, and three skills that carry the expertise — `holyarrs` (operating the service like an operator: ask protocol, limits, failure playbooks), `jellyfin` (the conversational remote), and the curation/concierge playbooks. No vector database, no embedding pipeline: the semantics live in TMDB metadata and in the model's judgement at ranking time, and the taste profile is a file you can read and correct.
 
