@@ -1,0 +1,17 @@
+{
+  "LLM_MODEL": "nvidia/qwen/qwen3.5-122b-a10b",
+  "LLM_THINKING": "off",
+  "LLM_REASONING": "true",
+  "LLM_CONTEXT_WINDOW": "32768",
+  "LLM_MAX_TOKENS": "8192",
+  "LLM_COMPAT_JSON": {
+    "supportsStore": false,
+    "supportsDeveloperRole": false,
+    "supportsReasoningEffort": false,
+    "maxTokensField": "max_tokens",
+    "thinkingFormat": "chat-template",
+    "chatTemplateKwargs": {
+      "enable_thinking": false
+    }
+  }
+}

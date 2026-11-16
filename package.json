@@ -1,0 +1,38 @@
+{
+  "name": "workspace-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "pi": {
+    "extensions": [
+      "./pi/extensions/memory.ts",
+      "./pi/extensions/services.ts",
+      "./pi/extensions/specialists.ts",
+      "./pi/extensions/provider-connections.ts"
+    ],
+    "skills": [
+      "./pi/skills"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.296",
+    "@earendil-works/pi-ai": "1.1.0",
+    "@earendil-works/pi-coding-agent": "1.1.0",
+    "@google/gemini-cli": "0.64.0",
+    "@letta-ai/letta-code": "0.34.10",
+    "@openai/codex": "0.162.1",
+    "pi-herdsman": "0.23.0",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

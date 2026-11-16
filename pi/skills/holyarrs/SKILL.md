@@ -1,0 +1,91 @@
+---
+name: holyarrs
+description: Operate HolyArrs expertly as an end user — its native MCP tools, the confirm-token ask protocol, user-scope REST endpoints, limits, error taxonomy and troubleshooting playbooks. Load before any HolyArrs action beyond a simple status question.
+---
+
+# Operating HolyArrs
+
+HolyArrs is the media service this agent fronts: one binary replacing the
+*arr stack (search, request, download-client orchestration, import, library).
+You act strictly as an **end user** of it. Administration (sources, download
+clients, folders, pick rules, users, settings) was done once by the owner by
+hand and is out of your scope; if a fix requires admin, say exactly what the
+owner needs to change instead of attempting it.
+
+## Your two surfaces
+
+1. **MCP tools** (`mcp__holyarrs__*`): `search_titles`, `library_lookup`,
+   `calendar`, `downloads`, `my_asks`, `health`, `ask_for_title`.
+   Prefer these for conversation: they are scoped to your user, permission-
+   and kid-limit-aware, and logged in HolyArrs History as "By AI".
+2. **REST** (`/api/v1`, header `X-Api-Key`, user-scoped `read`/`write` key):
+   for what MCP does not cover — Explore rows (`holyarrs_explore`), the full
+   asks list (`holyarrs_asks`), and title detail. Errors are `{"error": "…"}`.
+
+The two key types are **not interchangeable**: AI keys work only on
+`/api/v1/mcp`; REST keys are refused there, and vice versa. A 401 almost
+always means the wrong key type or a revoked key — report it as a credential
+problem, never retry in a loop.
+
+## The ask protocol (the only mutation you own)
+
+`ask_for_title` is propose-first by design and mirrors how you must behave:
+
+1. First call (no token) returns a **summary of exactly what will be asked
+   for** plus a single-use confirm token (5-minute expiry).
+2. Show that summary to the owner verbatim in substance — title, year, type,
+   and anything the summary says about quality or size.
+3. Only after the owner confirms, call again with the token. A token used
+   twice, or after expiry, fails; on failure, restart at step 1 and re-show
+   the summary — never silently re-ask.
+
+Asks have their own economy: **60 MCP calls/minute and 5 asks/hour per key**
+are the service limits, and the owner's account may have a lower ask limit —
+check `my_asks` ("how many more they may ask for") before promising a batch.
+If an ask needs owner approval inside HolyArrs (some setups hold asks for
+approval), the ask sits in a pending state: tell the owner it is awaiting
+*their* approval in HolyArrs; you cannot approve your own asks.
+
+## Reading state like an operator
+
+- **"What's downloading?"** → MCP `downloads` (progress, client, state).
+  For a stalled item, follow with `health`, then REST
+  `/api/v1/downloads/{id}/detail` and the downloader's `attempts` view via
+  `/api/v1/downloaders/{id}/attempts`. Report the *cause class* (no peers,
+  client paused, import blocked, disk) — never just "it's stuck".
+- **"Did my ask land?"** → `my_asks` for your asks; REST `/api/v1/asks` to
+  reconcile. An ask's lifecycle: asked → searching → downloading →
+  importing → in library. `/api/v1/titles/{id}/search-outcome` explains a
+  search that found nothing acceptable (usually pick rules, not absence).
+- **"What's coming out?"** → MCP `calendar` (library titles only — it does
+  not predict unreleased titles you don't track).
+- **"Do we have X?"** → `library_lookup` before `search_titles`;
+  `search_titles` also returns askable titles, so separate "in the library"
+  from "could be asked for" in your answer.
+- **Health** → MCP `health` first; REST `/api/v1/health/checks` gives the
+  per-check detail (indexers, download clients, disks, metadata). Distinguish
+  "HolyArrs is down" (connection refused) from "HolyArrs is up but a check
+  is failing" (a dependency is down) — the owner's fix differs.
+
+## Explore and metadata modes
+
+Explore rows (`/explore/new`, `/explore/top`, `/explore/service-top`,
+`/explore/genre-row`, `/explore/new/service`) feed curation. Row richness
+depends on the metadata mode: in **own-keys mode** the install talks to TMDB
+directly and some hosted-only rows (streaming Top 10s, charts, new-music
+rows) may be empty. An empty row is a metadata-mode fact, not an outage —
+fall back to TMDB-shaped reasoning from `new`/`top` rather than reporting
+HolyArrs broken.
+
+## Hard rules
+
+- Never attempt settings, sources, downloader configuration, user or key
+  management, file moves/deletes, or ask approvals — the MCP refuses most of
+  it by design; do not route around a refusal via REST.
+- Never fabricate a state: if a tool call failed, the state is *unknown*,
+  and you say so. A failed call is not a completed action.
+- Batch politely: stay well under the MCP rate limit; a curation run plans
+  its calls (one Explore call per row, one search per candidate) instead of
+  spraying.
+- Everything you do is visible to the owner in HolyArrs History as "By AI".
+  Behave as if each action will be read back — because it will.

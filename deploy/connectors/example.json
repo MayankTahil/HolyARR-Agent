@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "connectors": [
+    {
+      "name": "reports",
+      "url": "https://receiver.example.invalid/agent-reports",
+      "bearer_token": "REPLACE_WITH_A_PRIVATE_SERVICE_CREDENTIAL"
+    }
+  ]
+}

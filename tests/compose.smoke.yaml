@@ -1,0 +1,24 @@
+services:
+  mock-llm:
+    image: workspace-agent:local
+    entrypoint: [python3, /tests/mock_llm.py]
+    volumes: ["./tests:/tests:ro"]
+    networks: [backend]
+  agent:
+    environment:
+      LLM_BASE_URL: http://mock-llm:8000/v1
+      GRAPH_ENABLED: "false"
+    volumes: ["smoke-work:/workspace"]
+  memory:
+    environment:
+      LLM_BASE_URL: http://mock-llm:8000/v1
+      GRAPH_ENABLED: "false"
+    depends_on:
+      mock-llm: {condition: service_started}
+  dreamer:
+    environment:
+      LLM_BASE_URL: http://mock-llm:8000/v1
+      GRAPH_ENABLED: "false"
+      DREAMING_ENABLED: "false"
+volumes:
+  smoke-work: {}

@@ -1,0 +1,159 @@
+name: media-agent
+# Media-agent fork: one Compose project for the agent and the media backends it
+# operates. HolyArrs + Jellyfin + download clients share one /data tree with the
+# agent so every service sees identical paths. Neo4j/Graphiti, the OpenKnowledge
+# corpus, specialists and the workbench from the upstream stack are NOT part of
+# this deployment (see docs/architecture.md, "Media fork adaptations").
+x-model: &model
+  LLM_BASE_URL: ${LLM_BASE_URL:?Set LLM_BASE_URL in .env}
+  LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL in .env}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_CONTEXT_WINDOW: ${LLM_CONTEXT_WINDOW:-32768}
+  LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+  LLM_REASONING: ${LLM_REASONING:-false}
+  LLM_THINKING: ${LLM_THINKING:-off}
+  LLM_COMPAT_JSON: ${LLM_COMPAT_JSON:-{}}
+  LLM_AUXILIARY_JSON: ${LLM_AUXILIARY_JSON:-{}}
+  MEMORY_TOKEN: ${MEMORY_TOKEN:?Run ./agent init}
+  # Graph projection is disabled in this fork; the journal + Letta remain.
+  LETTA_ENABLED: ${LETTA_ENABLED:-true}
+  GRAPH_ENABLED: "false"
+x-media: &media
+  HOLYARRS_URL: ${HOLYARRS_URL:-http://holyarrs:6262}
+  HOLYARRS_MCP_URL: ${HOLYARRS_MCP_URL:-http://holyarrs:6262/api/v1/mcp}
+  HOLYARRS_MCP_KEY: ${HOLYARRS_MCP_KEY:-}
+  HOLYARRS_API_KEY: ${HOLYARRS_API_KEY:-}
+  JELLYFIN_URL: ${JELLYFIN_URL:-http://jellyfin:8096}
+  JELLYFIN_API_KEY: ${JELLYFIN_API_KEY:-}
+  JELLYFIN_USER_ID: ${JELLYFIN_USER_ID:-}
+  MEDIA_DATA_ROOT: /data/media
+  TRAILER_LIBRARY_PATH: /data/media/trailers
+  MEDIA_TIMEZONE: ${MEDIA_TIMEZONE:-America/Los_Angeles}
+x-runtime: &runtime
+  image: media-agent:local
+  build:
+    context: .
+    target: base
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  networks: [backend]
+services:
+  agent:
+    <<: *runtime
+    environment:
+      <<: *model
+      <<: *media
+      AGENT_API_TOKEN: ${AGENT_API_TOKEN:?Run ./agent init}
+      AGENT_TIMEOUT_SECONDS: ${AGENT_TIMEOUT_SECONDS:-1800}
+      HERDSMAN_ENABLED: "false"
+    ports: ["127.0.0.1:${AGENT_PORT:-8787}:8787"]
+    volumes:
+      - agent-state:/data
+      - ${WORK_DIR:-./work}:/workspace
+      - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+    depends_on:
+      memory: {condition: service_healthy}
+      holyarrs: {condition: service_started}
+      jellyfin: {condition: service_started}
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/healthz',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  memory:
+    <<: *runtime
+    image: media-agent-memory:local
+    build: {context: ., target: memory}
+    command: [memory]
+    environment:
+      <<: *model
+    volumes: ["memory-state:/data"]
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request,os; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:7431/healthz',headers={'Authorization':'Bearer '+os.environ['MEMORY_TOKEN']}),timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+  dreamer:
+    <<: *runtime
+    command: [dreamer]
+    environment:
+      <<: *model
+      <<: *media
+      DREAMING_ENABLED: ${DREAMING_ENABLED:-true}
+      DREAMING_SCHEDULE: ${DREAMING_SCHEDULE:-0 3 * * *}
+      DREAMING_TIMEZONE: ${DREAMING_TIMEZONE:-UTC}
+      DREAMING_DRY_RUN: ${DREAMING_DRY_RUN:-false}
+      AGENT_SOURCE: /agent-data
+      AGENT_API_TOKEN: ${AGENT_API_TOKEN:?Run ./agent init}
+      AGENT_TIMEOUT_SECONDS: ${AGENT_TIMEOUT_SECONDS:-1800}
+    volumes: ["dream-state:/data", "agent-state:/agent-data:ro"]
+    depends_on:
+      memory: {condition: service_healthy}
+      agent: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7432/healthz',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  holyarrs:
+    image: holyarrs/holyarrs:1.1.4
+    restart: unless-stopped
+    environment:
+      TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
+      # AI apps (the MCP endpoint) are held back upstream unless this flag is set.
+      HOLYARRS_FLAGS: "ai_apps"
+      # Own-keys metadata mode: no dependency on the hosted metadata server.
+      HOLYARRS_METADATA_MODE: ${HOLYARRS_METADATA_MODE:-own}
+      HOLYARRS_TMDB_KEY: ${TMDB_READ_TOKEN:-}
+    ports: ["${HOLYARRS_PORT:-6262}:6262"]
+    volumes:
+      - holyarrs-config:/config
+      - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+    networks: [backend]
+  jellyfin:
+    image: jellyfin/jellyfin:10.10
+    restart: unless-stopped
+    environment:
+      TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
+    ports: ["${JELLYFIN_PORT:-8096}:8096"]
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+    # Intel Quick Sync: uncomment on a NUC with /dev/dri and add the jellyfin
+    # user to the render group on the host.
+    # devices: ["/dev/dri:/dev/dri"]
+    networks: [backend]
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.0.4
+    restart: unless-stopped
+    environment:
+      TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
+      WEBUI_PORT: "8080"
+    volumes:
+      - qbittorrent-config:/config
+      - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+    networks: [backend]
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:4.5
+    restart: unless-stopped
+    environment:
+      TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
+    volumes:
+      - sabnzbd-config:/config
+      - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+    networks: [backend]
+networks:
+  backend: {}
+volumes:
+  agent-state: {}
+  memory-state: {}
+  dream-state: {}
+  holyarrs-config: {}
+  jellyfin-config: {}
+  jellyfin-cache: {}
+  qbittorrent-config: {}
+  sabnzbd-config: {}

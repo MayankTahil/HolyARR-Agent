@@ -1,0 +1,32 @@
+.env
+.env.*
+!.env.example
+.secrets/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
+.DS_Store
+work/*
+!work/.gitkeep
+private/
+backups/
+test-results/
+# Provisioned state and recovery exports are never source artifacts.
+/data/
+/volumes/
+/sandboxes/
+/checkpoints/
+# Local install of the canonical skill maintained in pi-os-docs.
+/.claude/skills/standalone-agent-dev/
+/.claude/skills/interrogation/
+/.claude/skills/agent-diagnostics/
+/.claude/skills/agent-backend/
+
+# Legacy local Mac build/cache remnants after client extraction.
+/clients/
+.env
+media-data/
+work/*
+!work/.gitkeep

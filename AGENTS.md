@@ -1,0 +1,17 @@
+# Working agreement
+
+- For diagnosis, implementation assessment or refactoring, start with
+  [the maintainer map](docs/maintenance.md). It routes contracts to code/tests and
+  distinguishes source revisions, deployed images and independent checkers.
+- Use the maintainer map's architecture checkpoints at milestone entry/close and
+  before shared contract or state changes; avoid generalizing isolated failures.
+- Keep this a single-owner agent. Do not reintroduce Surface ACLs or split-session brokers.
+- Keep runtime state, private conversations, API keys and model weights outside Git.
+- Never commit provisioned sandbox volumes, database files, session/trace exports,
+  private deployment overrides, checkpoints or workspace contents. Commit reusable
+  source, synthetic test fixtures and configuration examples with placeholders.
+- Preserve upstream provenance in upstream.json; record adaptations in docs/architecture.md.
+- Run Python tests, TypeScript checks, and Compose validation for relevant changes.
+- Test real integrations before describing them as live validated.
+- Dreaming must retain source attribution, bounded inputs, receipts and reversible pruning.
+- License selection remains pending. Keep the repository private; do not add an open-source license.

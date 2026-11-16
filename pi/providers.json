@@ -1,0 +1,82 @@
+[
+  {
+    "id": "codex",
+    "label": "Codex",
+    "tool": "codex_delegate",
+    "service": "codex",
+    "method": "device_code",
+    "browser_hosts": [
+      "auth.openai.com"
+    ],
+    "browser_paths": [
+      "/codex/device",
+      "/device"
+    ],
+    "allows_query": false,
+    "default_base_url": "https://api.openai.com/v1",
+    "default_model": "",
+    "credential_file": "auth.json",
+    "package": "@openai/codex",
+    "login_adapter": "src/agent_runtime/codex_auth.py"
+  },
+  {
+    "id": "claude",
+    "label": "Claude Code",
+    "tool": "claude_delegate",
+    "service": "claude",
+    "method": "browser_code",
+    "browser_hosts": [
+      "claude.ai",
+      "claude.com"
+    ],
+    "browser_paths": [
+      "/oauth/authorize",
+      "/cai/oauth/authorize"
+    ],
+    "allows_query": true,
+    "default_base_url": "https://api.anthropic.com",
+    "default_model": "",
+    "credential_file": ".credentials.json",
+    "package": "@anthropic-ai/claude-code",
+    "login_adapter": "src/agent_runtime/provider_auth.py"
+  },
+  {
+    "id": "perplexity",
+    "label": "Perplexity",
+    "tool": "perplexity_research",
+    "service": "research",
+    "method": "api_key",
+    "browser_hosts": [
+      "www.perplexity.ai"
+    ],
+    "browser_paths": [
+      "/account/api"
+    ],
+    "allows_query": false,
+    "default_base_url": "https://api.perplexity.ai",
+    "default_model": "sonar",
+    "credential_file": "credential.json",
+    "package": null,
+    "login_adapter": "src/agent_runtime/provider_auth.py"
+  },
+  {
+    "id": "gemini",
+    "label": "Gemini CLI",
+    "tool": "gemini_delegate",
+    "service": "gemini",
+    "method": "browser_code",
+    "browser_hosts": [
+      "accounts.google.com"
+    ],
+    "browser_paths": [
+      "/o/oauth2/v2/auth",
+      "/o/oauth2/auth"
+    ],
+    "allows_query": true,
+    "default_base_url": "https://generativelanguage.googleapis.com",
+    "default_model": "",
+    "credential_file": ".gemini/oauth_creds.json",
+    "package": "@google/gemini-cli",
+    "login_adapter": "src/agent_runtime/gemini_auth.py"
+  }
+]

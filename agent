@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+command=${1:-help}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$command" in
+  init) exec python3 scripts/bootstrap.py ;;
+  up) python3 scripts/bootstrap.py >/dev/null; exec docker compose up -d --build --wait "$@" ;;
+  down) exec docker compose down "$@" ;;
+  status) exec docker compose ps ;;
+  logs) exec docker compose logs --tail=100 "$@" ;;
+  chat) exec docker compose exec agent agent-runtime chat "$@" ;;
+  shell) exec docker compose exec --workdir /workspace agent /bin/bash "$@" ;;
+  ask) exec docker compose exec -T agent agent-runtime ask "$@" ;;
+  observe) exec docker compose exec -T agent python3 /app/scripts/observe.py "$@" ;;
+  desk) exec python3 scripts/workbench.py "$@" ;;
+  interrogation) exec python3 scripts/interrogation.py "$@" ;;
+  interact) exec python3 scripts/interact.py "$@" ;;
+  evaluate) exec python3 scripts/evaluate.py "$@" ;;
+  backend) exec python3 scripts/backend.py "$@" ;;
+  skills) exec python3 scripts/skills.py "$@" ;;
+  capability) exec docker compose exec -T memory python3 -m pi_os_admin.capabilities "$@" ;;
+  dream) exec docker compose exec -T agent python3 /app/scripts/control.py "$@" ;;
+  schedule) exec docker compose exec -T agent python3 /app/scripts/control.py tasks "$@" ;;
+  voice) exec python3 scripts/voice.py "$@" ;;
+  goals) exec docker compose exec -T agent python3 /app/scripts/control.py goals "$@" ;;
+  media-check) exec python3 scripts/media_check.py "$@" ;;
+  media-seed) exec sh scripts/seed-media-tasks.sh "$@" ;;
+  goal-review) exec docker compose exec -T dreamer python3 /app/scripts/goal-review.py "$@" ;;
+  check) exec sh scripts/check.sh ;;
+  *) printf '%s\n' 'Usage: ./agent init|up|chat|shell|ask "message"|desk [--no-start|--attach-only|--stop] [--prepare]|desk profile [--install] [--name NAME]|interrogation [NAME|--list]|interact --session NAME --prompt-file FILE [--follow]|evaluate run --root PATH --project NAME [--follow]|evaluate compare BEFORE AFTER|backend status|models|check PROFILE|switch PROFILE|skills inspect|install PATH --sha256 HASH|skills list|rollback|disable|capability list|inspect|approve|observe [options]|dream [JSON]|schedule [JSON]|goals [JSON]|goal-review [JSON or stdin]|status|logs|down|voice|check' ;;
+esac

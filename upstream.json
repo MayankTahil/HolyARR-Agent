@@ -1,0 +1,264 @@
+{
+  "repository": "https://github.com/MayankTahil/pi-os-admin",
+  "commit": "ae01979e784cb506400ab39ecd260ccb3da531e0",
+  "files": [
+    {
+      "path": "src/pi_os_admin/__init__.py",
+      "sha256": "150ecd4b52875ffb9ea02eccff96bbe6f11fc480c41b8266f9b7cde26fc8f09b"
+    },
+    {
+      "path": "src/pi_os_admin/config.py",
+      "sha256": "e48f08a6d923bf3396f81deb3551b46b50a89b49d19cde69eafbdf2df6236334"
+    },
+    {
+      "path": "src/pi_os_admin/store.py",
+      "sha256": "b00c83531fd8bce767719cf4240c483a3a0ea4713b63635d91b5b29a11870c0d"
+    },
+    {
+      "path": "src/pi_os_admin/memory.py",
+      "sha256": "f3106ce6354da1fa8d99d5cbdce0f84d3adac8bd0c1ac0fb389bb7b4362b6d68"
+    },
+    {
+      "path": "src/pi_os_admin/adapters.py",
+      "sha256": "97257d7d0f1e2d42b7e0e8641afab8826387e314049fae315d500005c681f67b"
+    },
+    {
+      "path": "src/pi_os_admin/graph.py",
+      "sha256": "50b6a601e2dc094d146d73e5fa4ecdf6c8313447d0b3d013828d97ec9ff729e8"
+    },
+    {
+      "path": "src/pi_os_admin/model_settings.py",
+      "sha256": "e172633c08de8da7e357ef61b022b9ff080bbb0b1ed0ff3d4eec33d331c652fe"
+    },
+    {
+      "path": "src/pi_os_admin/telemetry.py",
+      "sha256": "7c2f0841c95a88c3330fd5bd686663a77e64803914044096f25fccdc5fb85263"
+    },
+    {
+      "path": "src/pi_os_admin/delegates.py",
+      "sha256": "00e18d9eeb8c7088ce8e0c701fe273e390cbe790d033f78b6028950d0ebdff5f"
+    },
+    {
+      "path": "scripts/letta-memory.mjs",
+      "sha256": "f954c92a4830ef49198e69228015be0c35b0e6c6d06f9cc1cf4f91edf7ec85e4"
+    },
+    {
+      "path": "pi/extensions/memory.ts",
+      "sha256": "c12ed43a99fafd88e6e924a4e564addba2eb663ae9406eae03ff3a06c4b1c6ac"
+    },
+    {
+      "path": "pi/letta-system.txt",
+      "sha256": "3f208e33b22798da9739ac6c4b70670d7a6008d2eb2fed5e29966b2c9da4c5ae"
+    },
+    {
+      "path": "tests/test_memory.py",
+      "sha256": "4262585113509099cd5710c054c4575b740f0528dac16e630b1aaeb95bb359e1"
+    },
+    {
+      "path": "tests/test_model_settings.py",
+      "sha256": "2972937273119d040991a9dc944f6fb64906a3cab28133f8c5a58614df751f92"
+    },
+    {
+      "path": "knowledge/package.json",
+      "sha256": "edec110a8748b45756b5d3a7bd20e1c8955c3ee37066d27d9771c1b30156e3f8"
+    },
+    {
+      "path": "knowledge/package-lock.json",
+      "sha256": "944d8d08ca7117dab9ef79d7867054bb7d1f71b42d54a8286517e3c81eef3bda"
+    },
+    {
+      "path": "versions.json",
+      "sha256": "804f1de44642170208e22f55efab23a29307d5b06d712d9462ef907bb323a2f4"
+    }
+  ],
+  "hash_note": "Hashes identify the original source bytes, before the adaptations documented in docs/architecture.md.",
+  "runtime_data_copied": false,
+  "voice_client": {
+    "repository": "agent-os-voice (local private repository; no remote configured)",
+    "commit": "602b994dcc6146b491312f8c252e52514fabb103",
+    "destination": "Historical clients/macos import; extracted to separate agent-voice repository",
+    "files": [
+      {
+        "path": ".gitignore",
+        "sha256": "6f63e359b4107dd2016326aa7435e141cc2c750852943a51425e102ac909c832"
+      },
+      {
+        "path": "Package.swift",
+        "sha256": "71d50f33cf921c7600dc04650accf0bc9facd60453ccce3c9c95758f077690e0"
+      },
+      {
+        "path": "Sources/AgentOSVoice/AgentOSVoiceApp.swift",
+        "sha256": "62f4f35d6dca39b273680aea56fb58a73bb8954d058a658c3371263fb511e876"
+      },
+      {
+        "path": "Sources/AgentOSVoice/AppModel.swift",
+        "sha256": "973c3c4ce0e5759ee3aeb0ba3a0153d34bad73996badfc132700d82f4f034a91"
+      },
+      {
+        "path": "Sources/AgentOSVoice/AppSettings.swift",
+        "sha256": "88d9affa5cb79d486fb2810c618ed3049643b1c2728946fb1aa0b0beb94f0bae"
+      },
+      {
+        "path": "Sources/AgentOSVoice/AudioQueue.swift",
+        "sha256": "ae2e2841b9aeaa11d00de9ffb7118fdb4dfa91587673ee704003c90ce721c0ec"
+      },
+      {
+        "path": "Sources/AgentOSVoice/DiagnosticLog.swift",
+        "sha256": "e2ca50227e2c0672c1aff7803f2dca5f3d9cf1d18a9437ee81ce141a0707e0b9"
+      },
+      {
+        "path": "Sources/AgentOSVoice/DictationReceipt.swift",
+        "sha256": "249cee106de8487dfb9d1ff4199423f2a55445f4585c9699f42afafa5f3b94b1"
+      },
+      {
+        "path": "Sources/AgentOSVoice/NativeSpeech.swift",
+        "sha256": "7a4f9a493fdf63b06e583657098276f1a52f1edd239028126abd27e60934a1db"
+      },
+      {
+        "path": "Sources/AgentOSVoice/PreferencesView.swift",
+        "sha256": "a1f2fc7fe53bd1694610d3360fd21b07c27264c1957a420df4d1542f83331af2"
+      },
+      {
+        "path": "Sources/AgentOSVoice/PreviewCapture.swift",
+        "sha256": "0ab9cb36db7d78a7433c3c21548871b5521b1ef7d280da0314f95af3c5f0c01b"
+      },
+      {
+        "path": "Sources/AgentOSVoice/QuickCapture.swift",
+        "sha256": "cd81bc76e601a7704b674d1d3802096741cf5b60cad660a0576fd7b239ba716f"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/download-models.py",
+        "sha256": "67c43720eb9f4546b6cb7cb727cb2757e9a4ebca8907246e955bc0de326a1414"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/requirements.in",
+        "sha256": "ae11c41be066466718314555fe7b6fdf1b7f50f493eedf5c7985cb4ab34f7e7a"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/requirements.lock",
+        "sha256": "533a5e7762ca2c36713b7250da13b02af3dd339e79f9341ce8458b6b2fba53c4"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/setup-runtime.sh",
+        "sha256": "0350cea2aaaff5ec927a46bcddde59092758007423831bf6dd6ca7111b38e477"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/voice_core/__init__.py",
+        "sha256": "f40db8f66ae7d345f7223aae66356a83f60dee728c5b9d0b5fefeffd3f98cfde"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/voice_core/backend.py",
+        "sha256": "f9da8f29b80f88d5aa8e0c564bd0fc1c63d360858f45be8bd26a164b4c82d030"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/voice_core/engine.py",
+        "sha256": "df7ebd44679d3eea2d59ba4ad88de4825f273750d0dec68eca8b48664286cbba"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/voice_core/models.py",
+        "sha256": "3f4fb6b3022a5a3732757de6dc83a94aaee94ac6318d21801e2a37237ce5d3f2"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/voice_core/presentation.py",
+        "sha256": "fab86294c3e2d11c499ed3cbd4a4dcd85e67e44e35b4a59cddc6b7b1baa4fef8"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/voice_core/store.py",
+        "sha256": "279f011fbcd5225ccfe68ddb6a7687d4adf96ed207f365a95512294e112efc9a"
+      },
+      {
+        "path": "Sources/AgentOSVoice/Resources/Runtime/worker.py",
+        "sha256": "7ea943a36efd485f7e942434f39a17a2da1393a5ee8bea031ece3a14fe82e27b"
+      },
+      {
+        "path": "Sources/AgentOSVoice/VoiceShortcut.swift",
+        "sha256": "dc6de85f9b19b0ad8658e4445cff6848174fd8dacc8e1601c32663ae2eb22d98"
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "sha256": "93274abcd4ee837b377f100083368d134effe7f3d48bf1b7662d7f6315546c71"
+      },
+      {
+        "path": "packaging/Info.plist",
+        "sha256": "55b944599c180ca5c71820042cabc5af7a666c0e05ae13b3ed914b4567619df0"
+      },
+      {
+        "path": "packaging/licenses/uv-LICENSE-APACHE",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      {
+        "path": "packaging/licenses/uv-LICENSE-MIT",
+        "sha256": "860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c"
+      },
+      {
+        "path": "scripts/build-app.sh",
+        "sha256": "461a661964e822a05db13354d76259e7992ad9eb544a92fa3f45dd1ef4d4bdf2"
+      },
+      {
+        "path": "scripts/check-audio.sh",
+        "sha256": "20541886e0ae3f38da2dabe25ce260144f0946e93b0e9498d833ce672f21f038"
+      },
+      {
+        "path": "scripts/check-dictation.sh",
+        "sha256": "525c005ac268f31bac35a5fecf5e781c3e74a4a543a30b14fc132cdd3a8b8469"
+      },
+      {
+        "path": "scripts/check-native-speech.sh",
+        "sha256": "dcdf12f0e43d91e0394e884ef22ab7ae0e484e4d34be79dfbbaa29e4708e53f9"
+      },
+      {
+        "path": "scripts/check-voice-shortcut.sh",
+        "sha256": "f0213b80b2783d333e28b34cf6f48988fd75ed0bd27e3a992d69bb2764dbbe51"
+      },
+      {
+        "path": "scripts/install-app.sh",
+        "sha256": "9ab7795536c445a67c5fbc2c9854f03fb46c6bf28343a97b2ab83a2b515573ce"
+      },
+      {
+        "path": "tests/AudioPlaybackChecks.swift",
+        "sha256": "2cdfbbe3152e10e82e817f9cd9d76557f8189eb3f29ef6572dbaeddc3f681f93"
+      },
+      {
+        "path": "tests/DictationChecks.swift",
+        "sha256": "2858e3b700ad3e1433d16e0952c06bddde60c65a8e953f3604a5a3945c9be910"
+      },
+      {
+        "path": "tests/NativeSpeechChecks.swift",
+        "sha256": "7c39baffa8a3cb48e38663bb1dfe1d884b1e5b74303e289ab43b614512baa27e"
+      },
+      {
+        "path": "tests/VoiceShortcutChecks.swift",
+        "sha256": "2c89a213e20cdc3ef727ee4ca229c1e6c4b273c86fe6e405f10dfc312cfad218"
+      }
+    ],
+    "runtime_data_copied": false,
+    "current_repository": "https://github.com/MayankTahil/agent-voice"
+  },
+  "wispr_input": {
+    "source": "Local Flow Pane Test prototype developed with the owner",
+    "destination": "clients/macos/Sources/AgentOSVoice",
+    "files": [
+      {
+        "path": "HandsFree.swift",
+        "sha256": "926637444d8a5f248d1515a6d478e98873d1d893e9a0c7636e164ce0eb7884a4"
+      },
+      {
+        "path": "Shortcuts.swift",
+        "sha256": "19f733736bc62d6fbc085e76df3fc984fc2d5ce0d255ced5ca3957fb402f0864"
+      }
+    ],
+    "runtime_data_copied": false,
+    "adaptation": "Named input pairings, exact focused paste submission, existing agent connector and playback-only panel; see docs/architecture.md"
+  },
+  "voice_ui_reference": {
+    "repository": "https://github.com/MayankTahil/pi-os-voice",
+    "commit": "d66c93bf58e0ca5d99ec055d545c9a370c008336",
+    "files": [
+      {
+        "path": "Sources/AgentOSVoice/QuickCapture.swift",
+        "sha256": "cd81bc76e601a7704b674d1d3802096741cf5b60cad660a0576fd7b239ba716f"
+      }
+    ],
+    "adaptation": "Monochrome 184x48 capsule with waveform, label, divider and ellipsis; output-only Speaking and temporary sent receipt. Standalone agent connector retained."
+  }
+}

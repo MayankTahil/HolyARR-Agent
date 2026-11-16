@@ -1,0 +1,38 @@
+{
+  "security": {
+    "auth": {
+      "selectedType": "gemini-api-key"
+    },
+    "disableYoloMode": true
+  },
+  "tools": {
+    "core": [
+      "read_file",
+      "list_directory",
+      "glob",
+      "grep_search",
+      "write_file",
+      "replace"
+    ]
+  },
+  "admin": {
+    "mcp": {
+      "enabled": false
+    },
+    "extensions": {
+      "enabled": false
+    },
+    "skills": {
+      "enabled": false
+    }
+  },
+  "hooksConfig": {
+    "enabled": false
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "privacy": {
+    "usageStatisticsEnabled": false
+  }
+}
