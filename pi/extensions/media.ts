@@ -106,24 +106,156 @@ export default function (pi: ExtensionAPI) {
     parameters: Type.Object({}, { additionalProperties: false }),
     async execute(_id, _params, signal) {
       const sessions = await fetchJson(JELLYFIN(), "/Sessions", jellyfinHeaders(), undefined, signal) as Array<Record<string, unknown>>;
-      return textResult(sessions.map(s => ({
-        id: s.Id, client: s.Client, device: s.DeviceName, user: s.UserName,
-        controllable: s.SupportsRemoteControl, now_playing: (s.NowPlayingItem as Record<string, unknown> | undefined)?.Name ?? null,
+      return textResult(sessions.map(s => {
+        const np = s.NowPlayingItem as Record<string, unknown> | undefined;
+        const ps = s.PlayState as Record<string, unknown> | undefined;
+        return {
+          id: s.Id, client: s.Client, device: s.DeviceName, user: s.UserName,
+          controllable: s.SupportsRemoteControl,
+          now_playing: np ? {
+            id: np.Id, name: np.Name, type: np.Type, series: np.SeriesName,
+            season: np.ParentIndexNumber, episode: np.IndexNumber,
+            position_seconds: Math.round(Number(ps?.PositionTicks ?? 0) / 10_000_000),
+            runtime_seconds: Math.round(Number(np.RunTimeTicks ?? 0) / 10_000_000),
+            paused: ps?.IsPaused ?? false,
+          } : null,
+        };
+      }));
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "jellyfin_find", label: "Find items in Jellyfin",
+    description: "Search the owner's Jellyfin libraries by name (movies, series, episodes) and return item IDs — the required step before playing or queueing anything the owner names in conversation. Use jellyfin_nextup instead when the owner names a series and wants to watch it.",
+    parameters: Type.Object({
+      term: Type.String(),
+      types: Type.Optional(Type.String({ description: "Comma-separated IncludeItemTypes, default Movie,Series,Episode" })),
+      limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const userId = process.env.JELLYFIN_USER_ID ?? "";
+      if (!userId) throw new Error("JELLYFIN_USER_ID is not configured");
+      const q = new URLSearchParams({
+        SearchTerm: params.term, Recursive: "true",
+        IncludeItemTypes: params.types ?? "Movie,Series,Episode",
+        Limit: String(params.limit ?? 15),
+        Fields: "Genres,ProductionYear,RunTimeTicks,UserData",
+      });
+      const data = await fetchJson(JELLYFIN(), `/Users/${userId}/Items?${q}`, jellyfinHeaders(), undefined, signal) as { Items?: Array<Record<string, unknown>> };
+      return textResult((data.Items ?? []).map(i => ({
+        id: i.Id, name: i.Name, type: i.Type, year: i.ProductionYear,
+        series: i.SeriesName, season: i.ParentIndexNumber, episode: i.IndexNumber,
+        played: (i.UserData as Record<string, unknown> | undefined)?.Played,
+        position_ticks: (i.UserData as Record<string, unknown> | undefined)?.PlaybackPositionTicks,
       })));
     },
   }));
 
   pi.registerTool(defineTool({
-    name: "jellyfin_play", label: "Play an item on a Jellyfin session",
-    description: "Tell a controllable Jellyfin session to play a library item by ID (playCommand PlayNow). Works only for items that exist in a Jellyfin library — trailers must be materialized as library items first (see the media-curator skill). Never invent an item ID; resolve it from the trailer manifest or a library lookup.",
+    name: "jellyfin_play", label: "Play or queue items on a Jellyfin session",
+    description: "Tell a controllable Jellyfin session to play library items by ID. command=PlayNow replaces the queue and starts now; PlayNext inserts right after the current item; PlayLast appends to the queue. Pass several item_ids to queue a run (e.g. a season's episodes in order). Works only for items that exist in a Jellyfin library — trailers must be materialized as library items first (see the media-curator skill). Never invent an item ID; resolve it with jellyfin_find, jellyfin_nextup, the trailer manifest, or a library lookup.",
     parameters: Type.Object({
       session_id: Type.String(),
-      item_id: Type.String(),
+      item_ids: Type.Array(Type.String(), { minItems: 1, maxItems: 100 }),
+      command: Type.Optional(Type.Union([Type.Literal("PlayNow"), Type.Literal("PlayNext"), Type.Literal("PlayLast")])),
     }, { additionalProperties: false }),
     async execute(_id, params, signal) {
-      await fetchJson(JELLYFIN(), `/Sessions/${params.session_id}/Playing?playCommand=PlayNow&itemIds=${encodeURIComponent(params.item_id)}`,
+      const command = params.command ?? "PlayNow";
+      await fetchJson(JELLYFIN(), `/Sessions/${params.session_id}/Playing?playCommand=${command}&itemIds=${params.item_ids.map(encodeURIComponent).join(",")}`,
         jellyfinHeaders(), { method: "POST" }, signal);
-      return textResult({ played: params.item_id, session: params.session_id });
+      return textResult({ command, items: params.item_ids, session: params.session_id });
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "jellyfin_control", label: "Control Jellyfin playback",
+    description: "Transport control for the session that is playing: pause, resume (unpause), playpause toggle, stop, next, previous, seek (absolute position in seconds), rewind/fast-forward (client default step, usually 10s), and volume (0-100, via a general SetVolume command; not all clients honor it). Report honestly when a client ignores a command — the API accepts more than some clients implement.",
+    parameters: Type.Object({
+      session_id: Type.String(),
+      action: Type.Union(["pause", "resume", "playpause", "stop", "next", "previous", "rewind", "fastforward", "seek", "volume"].map(x => Type.Literal(x))),
+      seek_seconds: Type.Optional(Type.Number({ minimum: 0 })),
+      volume: Type.Optional(Type.Integer({ minimum: 0, maximum: 100 })),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const playstate: Record<string, string> = {
+        pause: "Pause", resume: "Unpause", playpause: "PlayPause", stop: "Stop",
+        next: "NextTrack", previous: "PreviousTrack", rewind: "Rewind", fastforward: "FastForward",
+      };
+      if (params.action === "volume") {
+        if (params.volume === undefined) throw new Error("volume action needs a volume value");
+        await fetchJson(JELLYFIN(), `/Sessions/${params.session_id}/Command`, jellyfinHeaders(),
+          { method: "POST", body: JSON.stringify({ Name: "SetVolume", Arguments: { Volume: params.volume } }) }, signal);
+        return textResult({ action: "volume", volume: params.volume, session: params.session_id });
+      }
+      if (params.action === "seek") {
+        if (params.seek_seconds === undefined) throw new Error("seek action needs seek_seconds");
+        const ticks = Math.round(params.seek_seconds * 10_000_000);
+        await fetchJson(JELLYFIN(), `/Sessions/${params.session_id}/Playing/Seek?seekPositionTicks=${ticks}`,
+          jellyfinHeaders(), { method: "POST" }, signal);
+        return textResult({ action: "seek", seek_seconds: params.seek_seconds, session: params.session_id });
+      }
+      await fetchJson(JELLYFIN(), `/Sessions/${params.session_id}/Playing/${playstate[params.action]}`,
+        jellyfinHeaders(), { method: "POST" }, signal);
+      return textResult({ action: params.action, session: params.session_id });
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "jellyfin_nextup", label: "Next episode up for a series",
+    description: "The next unwatched episode for a series (Jellyfin's Next Up logic, which respects what the owner has already played). Use whenever the owner names a show and wants to watch it: resolve the series with jellyfin_find, then this, then jellyfin_play. Optionally pass series_id to scope it; without one it returns the owner's global Next Up list.",
+    parameters: Type.Object({
+      series_id: Type.Optional(Type.String()),
+      limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const userId = process.env.JELLYFIN_USER_ID ?? "";
+      if (!userId) throw new Error("JELLYFIN_USER_ID is not configured");
+      const q = new URLSearchParams({ UserId: userId, Limit: String(params.limit ?? 10), Fields: "SeriesName,IndexNumber,ParentIndexNumber" });
+      if (params.series_id) q.set("SeriesId", params.series_id);
+      const data = await fetchJson(JELLYFIN(), `/Shows/NextUp?${q}`, jellyfinHeaders(), undefined, signal) as { Items?: Array<Record<string, unknown>> };
+      return textResult((data.Items ?? []).map(i => ({
+        id: i.Id, series: i.SeriesName ?? i.Name, episode_name: i.Name,
+        season: i.ParentIndexNumber, episode: i.IndexNumber,
+      })));
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "jellyfin_episodes", label: "List a series' episodes",
+    description: "Episodes of a series (optionally one season), in order, with played state — for queueing a season or a run of episodes with jellyfin_play (PlayNow with the IDs in order, or PlayLast to append).",
+    parameters: Type.Object({
+      series_id: Type.String(),
+      season: Type.Optional(Type.Integer({ minimum: 0 })),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const userId = process.env.JELLYFIN_USER_ID ?? "";
+      if (!userId) throw new Error("JELLYFIN_USER_ID is not configured");
+      const q = new URLSearchParams({ UserId: userId, Fields: "UserData" });
+      if (params.season !== undefined) q.set("Season", String(params.season));
+      const data = await fetchJson(JELLYFIN(), `/Shows/${params.series_id}/Episodes?${q}`, jellyfinHeaders(), undefined, signal) as { Items?: Array<Record<string, unknown>> };
+      return textResult((data.Items ?? []).map(i => ({
+        id: i.Id, name: i.Name, season: i.ParentIndexNumber, episode: i.IndexNumber,
+        played: (i.UserData as Record<string, unknown> | undefined)?.Played,
+      })));
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "jellyfin_resume", label: "Jellyfin resume list",
+    description: "Items the owner started and did not finish, with resume positions — for 'continue where I left off'. Play one with jellyfin_play; Jellyfin clients resume from the stored position automatically.",
+    parameters: Type.Object({
+      limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const userId = process.env.JELLYFIN_USER_ID ?? "";
+      if (!userId) throw new Error("JELLYFIN_USER_ID is not configured");
+      const data = await fetchJson(JELLYFIN(), `/Users/${userId}/Items/Resume?Limit=${params.limit ?? 12}&Fields=RunTimeTicks,UserData`,
+        jellyfinHeaders(), undefined, signal) as { Items?: Array<Record<string, unknown>> };
+      return textResult((data.Items ?? []).map(i => ({
+        id: i.Id, name: i.Name, type: i.Type, series: i.SeriesName,
+        position_seconds: Math.round(Number((i.UserData as Record<string, unknown> | undefined)?.PlaybackPositionTicks ?? 0) / 10_000_000),
+        runtime_seconds: Math.round(Number(i.RunTimeTicks ?? 0) / 10_000_000),
+      })));
     },
   }));
 

@@ -62,6 +62,17 @@ protocol, and everything it does is visible in HolyArrs' History as
 > …later, unprompted, via the notification inbox: *Mickey 17* is in the
 > library. Want it on the TV?
 
+And once something is in the library, the agent is the remote:
+
+> **You:** Put Severance on the TV.
+> **Agent:** Playing *Severance* S02E05 — the next episode you haven't
+> seen — on Living Room.
+> **You:** Pause it. … Okay, back 30 seconds and keep going.
+> **Agent:** *(checks the session's position, seeks back 30s, resumes)*
+> Done — resumed at 12:04.
+> **You:** Queue up the rest of the season after this one.
+> **Agent:** Queued S02E06–E09 after the current episode.
+
 And while you sleep, the 02:30 run gathers new releases, drops anything
 you already have or have rejected, ranks the rest against your taste
 profile (with three deliberate wildcards), fetches the trailers, and

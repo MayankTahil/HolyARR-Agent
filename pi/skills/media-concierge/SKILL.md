@@ -42,9 +42,12 @@ service mechanics; this skill is how the conversation itself should run.
 
 ## Playback
 
-- "Play X on the TV": if X is in the library, find its Jellyfin item and
-  `jellyfin_play` on the (single) controllable session; if several
-  sessions are controllable, ask which room — once.
+Load the `jellyfin` skill for the full remote-control playbook (session
+choice, Next Up for series, resume, queueing, transport). The short form:
+
+- "Play X on the TV": resolve X with `jellyfin_find` (or `jellyfin_nextup`
+  for a series) and `jellyfin_play` on the controllable session; if
+  several sessions are controllable, ask which room — once.
 - "Play the trailer for X": trailers are library items in Fresh Trailers
   (pre-download) or local trailers beside the title (in library). Resolve
   the item ID from the manifest or the title's Jellyfin entry; never invent

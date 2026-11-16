@@ -21,14 +21,20 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
   `HOLYARRS_MCP_URL`/`HOLYARRS_MCP_KEY`, all seven tools direct) and the
   knowledge server only when `KNOWLEDGE_URL` is set.
 - **New extension `pi/extensions/media.ts`**: deterministic tools over the
-  HolyArrs REST API (Explore, asks) and Jellyfin API (sessions, playback,
-  user data, refresh), plus a cached `backend_status` probe the system
-  prompt requires before media actions.
+  HolyArrs REST API (Explore, asks) and Jellyfin API (sessions with live
+  play state, item search, play/queue via PlayNow/PlayNext/PlayLast,
+  transport control — pause/resume/stop/next/previous/seek/volume — Next Up,
+  episode lists, resume list, user data, refresh), plus a cached
+  `backend_status` probe the system prompt requires before media actions.
 - **New skills**: `holyarrs` (operating the service expertly as an end
   user: ask confirm-token protocol, limits, error taxonomy, troubleshooting
-  playbooks), `media-curator` (nightly trailer curation against the taste
-  profile), `media-concierge` (conversation playbook: manifest resolution,
-  playback, completion notices, degraded-backend behaviour).
+  playbooks), `jellyfin` (Jellyfin as a conversational remote: session
+  choice, Next-Up-first series handling, resume, queueing runs, transport
+  mapping, and the honest edges — no details-page navigation, no URL
+  playback, fire-and-forget commands), `media-curator` (nightly trailer
+  curation against the taste profile), `media-concierge` (conversation
+  playbook: manifest resolution, playback, completion notices,
+  degraded-backend behaviour).
 - **Instantiation**: `.env.example` is the prerequisite contract;
   `scripts/media_check.py` (`./agent media-check`) verifies inputs, the
   media tree, both backends, the MCP handshake and tool set, and the agent
