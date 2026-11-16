@@ -1,7 +1,8 @@
-<h3 align="center">HolyArrs found the movie. Now you don't even open HolyArrs.</h3>
+<h3 align="center">Your media server, with a concierge.</h3>
 
-<p align="center"><b>HolyArrs Agent</b> is a conversational agent for your HolyArrs media server.<br>
-Ask for a title in plain words, and it handles the rest — then tells your TV to play it.</p>
+<p align="center"><b>HolyArrs Agent</b> is a natural-language interface to HolyArrs and Jellyfin —<br>
+an intelligent agent with memory, standing between you and your whole media server experience.<br>
+Ask it, tell it, correct it. It learns how you like things done.</p>
 
 <p align="center"><b>One Docker Compose stack · HolyArrs + Jellyfin + downloaders included · Bring any tool-capable LLM endpoint</b></p>
 
@@ -46,6 +47,8 @@ Every media stack still puts admin screens between wanting something and watchin
 - **Conversation is the control surface.** Asking, checking, playing, pausing, queueing — all of it by talking, through the agent's API. The terminal works today; a voice client, a chat app or a Discord bot is a thin client of the same endpoint.
 - **Jellyfin is the only screen.** Browsing and watching happen there — including the agent's own output, a nightly **Fresh Trailers** shelf it stocks for you.
 
+Think **concierge, not autopilot**. The agent's job is to be the person you talk to about your media — one who knows your library, your taste, your rules and your half-finished shows, and who can act on all of it across both HolyArrs and Jellyfin. It *can* follow through on its own — stocking a trailer shelf overnight, playing an episode the moment it lands — but that autonomy is delegated, piece by piece, in plain language, and taken back the same way. Nothing about it is an automation you have to outsmart; it's a colleague you coach: "always confirm series." "Stop suggesting horror." "When a download finishes, just queue it, don't play it." It remembers, and it adjusts.
+
 The agent is not an administrator. It connects to HolyArrs as an ordinary end user — HolyArrs' native MCP endpoint plus a user-scoped API key — so it can search, request, watch downloads and check health, and nothing more. Everything it does shows up in HolyArrs' History as **"By AI"**.
 
 <a id="what-it-does"></a>
@@ -54,10 +57,12 @@ The agent is not an administrator. It connects to HolyArrs as an ordinary end us
 
 | | |
 |---|---|
+| **Runs the whole experience in conversation** | One place to talk about everything your media server knows: what's in the library, what's downloading, what's coming out, what's worth watching, what's broken. It moves between HolyArrs and Jellyfin so you don't have to. |
+| **Remembers, and is coachable** | It keeps a taste profile and a memory of your decisions — what you finished, abandoned, loved, rejected — and its working rules live in plain files you can read. Correct it in a sentence ("never auto-confirm a series", "fewer wildcards") and the correction sticks. |
 | **Asks for titles** | "Download season 1 of *House*." Resolved, searched and requested through HolyArrs — and because *you* named it, your request is the confirmation; the agent places the ask and reports what it did. |
-| **Plays anything** | A conversational remote for Jellyfin: play a movie, put a show on and get *the next episode you haven't seen*, resume where you left off, queue the rest of the season, pause, seek, skip — by talking. |
-| **Curates nightly** | At 02:30 it gathers new releases, drops what you have or rejected, ranks the rest against a taste profile learned from what you watch, finish, favorite and skip — plus three deliberate wildcards — and stocks Fresh Trailers in Jellyfin. You browse trailers on the TV and say "queue the third one." |
-| **Follows through** | "Play the first episode when it's downloaded" is recorded as a durable goal with a deadline. A watcher checks every 15 minutes, health-checks the backends, and plays it when it lands — or explains, once, why it couldn't. |
+| **Runs the TV** | A conversational remote for Jellyfin: play a movie, put a show on and get *the next episode you haven't seen*, resume where you left off, queue the rest of the season, pause, seek, skip — by talking. |
+| **Curates, when you let it** | Nightly, it can gather new releases, rank them against your taste profile (plus a few deliberate wildcards) and stock a Fresh Trailers shelf in Jellyfin for you to browse on the TV. A delegated habit, not a default behaviour — turn it on, tune it, or switch it off by telling it. |
+| **Follows through, when asked** | "Play the first episode when it's downloaded" is recorded as a durable goal with a deadline. A watcher checks every 15 minutes, health-checks the backends, and plays it when it lands — or explains, once, why it couldn't. Playing things uninvited is never the default; it happens only for instructions you actually gave. |
 | **Recovers from bad downloads** | A Usenet release that fails to unpack isn't the end: the agent reads HolyArrs' failure reason, and for a bad release triggers one re-search (HolyArrs won't re-pick a release it has already turned down). A second failure escalates to you with both reasons. |
 | **Reports honestly** | Backend down? It says so in the first sentence and promises nothing. No controllable TV session? It answers questions and doesn't offer playback. A failed tool call means "unknown", never a guess. |
 
@@ -116,6 +121,7 @@ Internal tokens are generated by `./agent init`. Nothing else needs inventing.
 
 ## 🛡️ Design principles
 
+- **Concierge, not autopilot.** The primary product is a conversation with an agent that knows your media world. Autonomy — curation runs, play-when-ready, automatic re-searches — is delegated in plain language, scoped by policy, and revocable in a sentence.
 - **End-user scope, on purpose.** The agent holds no admin keys and cannot change sources, clients, folders or rules. Setup is a human's one-time job; operation is the agent's whole job.
 - **Delegated confirmation.** Your explicit request confirms itself. The agent's own suggestions always show a summary and wait. The boundary is a plain-language policy file you can re-tune by telling the agent — it remembers.
 - **Propose, verify, report.** Outcomes are checked against the services' own state before they're claimed, and the size and quality actually picked are reported for every ask.
