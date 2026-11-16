@@ -62,6 +62,30 @@ approval), the ask sits in a pending state: tell the owner it is awaiting
   reconcile. An ask's lifecycle: asked → searching → downloading →
   importing → in library. `/api/v1/titles/{id}/search-outcome` explains a
   search that found nothing acceptable (usually pick rules, not absence).
+- **A download failed (incl. Usenet unpack failures)** → this is the
+  playbook the watcher runs before it ever reports an intent expired:
+  1. MCP `downloads` shows the failed state; REST
+     `/api/v1/downloads/{id}/detail` gives the `StateReason`, and the
+     downloader item views (`/api/v1/downloaders/{id}/items/{hash}/detail`,
+     `.../usenet`, `.../attempts`) show per-file state and what was tried.
+     HolyArrs polls NZBGet/SABnzbd itself and tracks repair/unpack status,
+     so the reason is normally a *cause class in words*: repair failed /
+     not enough blocks, password-protected archive, fake release, "Not
+     enough free space to unpack", files missing.
+  2. Classify before acting. Transient client trouble (client unreachable,
+     paused) → `health` names it; that is an owner fix, reported precisely.
+     A *bad release* (repair/password/fake) → HolyArrs has already recorded
+     a turned-down verdict on that release, so a fresh search will not pick
+     it again: trigger one (a new ask, or the title's search) and let the
+     next-best release download. **One** automatic re-search per title per
+     incident; a second failure of the same title is escalated to the
+     owner with both reasons, not retried in a loop.
+  3. Disk-space reasons are reported with the numbers from
+     `/api/v1/health/disks`; deleting things is out of your scope.
+  4. Your blind spot, stated honestly when it matters: you see HolyArrs'
+     window onto the client, not NZBGet/SABnzbd's own logs. When the
+     StateReason is too vague to classify, say what you could see and what
+     you couldn't — never invent a root cause.
 - **"What's coming out?"** → MCP `calendar` (library titles only — it does
   not predict unreleased titles you don't track).
 - **"Do we have X?"** → `library_lookup` before `search_titles`;
