@@ -25,6 +25,7 @@ case "$command" in
   voice) exec python3 scripts/voice.py "$@" ;;
   goals) exec docker compose exec -T agent python3 /app/scripts/control.py goals "$@" ;;
   media-check) exec python3 scripts/media_check.py "$@" ;;
+  setup) exec python3 scripts/media_setup.py "$@" ;;
   media-seed) exec sh scripts/seed-media-tasks.sh "$@" ;;
   goal-review) exec docker compose exec -T dreamer python3 /app/scripts/goal-review.py "$@" ;;
   check) exec sh scripts/check.sh ;;

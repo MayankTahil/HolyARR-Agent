@@ -27,6 +27,8 @@ Two one-time setups in the web UIs, about ten minutes:
 1. **HolyArrs** (`http://your-server:6262`) — add the `/data/media/...` library folders, your Sources, and the download clients (qBittorrent and NZBGet are already running in the stack). Set your Pick rules. Link Jellyfin under Media servers so imports refresh it automatically. Then switch on **Settings → AI apps → "Let AI apps connect"** and make an **AI key**, and make a **read+write API key** under Settings → API.
 2. **Jellyfin** (`http://your-server:8096`) — add libraries over the same folders, including a **Fresh Trailers** library (home-videos type, folder `/data/media/trailers`). Make an API key and note your user ID.
 
+**Or skip most of that with the guided setup** — `./agent setup` interviews you and injects each answer into the right service: it creates the HolyArrs owner, folders, download clients and Sources (validating each indexer key live), writes your Usenet provider into NZBGet, runs Jellyfin's first-run wizard and creates its libraries, links the two, and mints the agent's own scoped keys into `.env`. Credentials are typed into hidden prompts on the host only — they never pass through the AI — and the owner password is used for one session and discarded. *(Draft: written against the services' published APIs, not yet proven on a live stack — the checker below is the judge.)*
+
 Put those keys and a TMDB read token in `.env` (sections 2–3), restart, and verify the whole installation — inputs, folders, both backends, even the MCP handshake and the exact tool set the agent expects:
 
 ```sh

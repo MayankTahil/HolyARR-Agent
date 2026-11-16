@@ -49,7 +49,19 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
   `scripts/media_check.py` (`./agent media-check`) verifies inputs, the
   media tree, both backends, the MCP handshake and tool set, and the agent
   API. `scripts/seed-media-tasks.sh` (`./agent media-seed`) creates the
-  curation and watcher schedules.
+  curation and watcher schedules. `scripts/media_setup.py`
+  (`./agent setup`, added 2026-11-16) is the guided alternative to the
+  manual UI steps: an interview that injects each answer into the owning
+  service (HolyArrs setup/folders/downloaders/sources/media-servers/key
+  endpoints, NZBGet JSON-RPC, Jellyfin Startup API), mints the agent's
+  scoped keys itself, and writes `.env`. Credentials are collected with
+  getpass on the host only — never through the LLM — and the HolyArrs
+  owner password is used for one transient session and discarded.
+  Pick rules are deliberately left to the UI (free-form rule body).
+  DRAFT — UNVALIDATED: written against the HolyArrs 1.1.4 OpenAPI
+  schemas; first live run (Brev test instance) is expected to fix the
+  flagged soft spots (folder/downloader `kind` strings, key-response
+  shapes, NZBGet `saveconfig`).
 - **Dockerfile**: adds `ffmpeg`, `jq`, and pinned `yt-dlp` for trailer
   materialization.
 - **Not yet live-validated**: this fork has been syntax- and
