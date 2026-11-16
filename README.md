@@ -13,6 +13,61 @@ interface, Jellyfin is the only screen. Front ends (the Mac voice client, a
 chat UI, Discord) are separate clients of the agent API (`POST /v1/chat`,
 `/v1/notifications`) and are not part of this repository.
 
+## Intention
+
+The *arr stack made media servers powerful and miserable in equal measure:
+five services, five logins, and a wall of admin screens between wanting a
+movie and watching it. HolyArrs collapses the services into one. This agent
+collapses the *operation* into conversation.
+
+The intention is an appliance with exactly two surfaces:
+
+- **Conversation is the control surface.** Asking for a title, checking a
+  download, playing a trailer on the TV, being told when something lands —
+  all of it happens by talking to the agent, through whatever front end is
+  attached to its API (terminal today; voice, chat apps and Discord are
+  thin clients of the same endpoint).
+- **Jellyfin is the only screen.** Browsing and watching happen there,
+  including the agent's own output: every night it stocks a **Fresh
+  Trailers** shelf in Jellyfin with trailers for new releases it thinks
+  you'll want, scored against what you've actually watched, finished,
+  favorited and rejected.
+
+The agent is deliberately *not* an administrator. It connects to HolyArrs
+as an ordinary end user — its native MCP endpoint and a user-scoped API
+key — so it can search, look things up, watch downloads, check health and
+place requests, and nothing more. Setup that touches sources, download
+clients, folders or rules is done once, by a human, in the HolyArrs UI.
+Every request the agent places goes through HolyArrs' own two-step confirm
+protocol, and everything it does is visible in HolyArrs' History as
+"By AI". If a backend is down, the agent says so and promises nothing.
+
+## What using it looks like
+
+> **You:** What's downloading?
+> **Agent:** Two things. *The Brutalist* is at 62% via qBittorrent, about
+> 25 minutes out. *Severance* S02E04 finished and is importing now.
+
+> **You:** Do we have anything by Park Chan-wook?
+> **Agent:** In the library: *Oldboy* and *The Handmaiden*. I can also ask
+> for *Decision to Leave* — want me to?
+
+> **You:** Play the trailer for the third one from last night's batch.
+> **Agent:** *(resolves "third one" through the trailer manifest)* Playing
+> the *Mickey 17* trailer on Living Room.
+
+> **You:** Queue that one.
+> **Agent:** Here's what HolyArrs will ask for: *Mickey 17* (2025), movie.
+> Confirm and I'll place the ask. *(you confirm; the ask is placed)*
+> …later, unprompted, via the notification inbox: *Mickey 17* is in the
+> library. Want it on the TV?
+
+And while you sleep, the 02:30 run gathers new releases, drops anything
+you already have or have rejected, ranks the rest against your taste
+profile (with three deliberate wildcards), fetches the trailers, and
+prunes anything stale — so the Fresh Trailers shelf is simply *there*
+when you next open Jellyfin.
+
 ## Instantiate
 
 Prerequisites: a Docker host with ~16 GB RAM, a tool-capable LLM endpoint,
