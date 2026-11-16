@@ -38,9 +38,20 @@ as an ordinary end user — its native MCP endpoint and a user-scoped API
 key — so it can search, look things up, watch downloads, check health and
 place requests, and nothing more. Setup that touches sources, download
 clients, folders or rules is done once, by a human, in the HolyArrs UI.
-Every request the agent places goes through HolyArrs' own two-step confirm
-protocol, and everything it does is visible in HolyArrs' History as
-"By AI". If a backend is down, the agent says so and promises nothing.
+Everything it does is visible in HolyArrs' History as "By AI". If a
+backend is down, the agent says so and promises nothing.
+
+Confirmation is delegated, not tedious: when *you* name a title, your
+request is the confirmation and the agent places the ask itself, reporting
+what it did; when the *agent* suggests something, it shows you the summary
+and waits. The exact boundary lives in a plain-language confirmation
+policy you can re-tune any time just by telling the agent ("always confirm
+series", "confirm anything over 40 GB") — it remembers. And instructions
+with a future in them — "play the first episode when it's downloaded" —
+are recorded as durable goals with deadlines, then worked by a 15-minute
+watcher that health-checks the backends each tick, plays the episode when
+it lands and a TV is reachable, and expires with one honest explanation
+instead of dying silently.
 
 ## What using it looks like
 

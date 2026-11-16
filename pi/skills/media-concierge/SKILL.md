@@ -29,16 +29,56 @@ service mechanics; this skill is how the conversation itself should run.
   `search_titles` (could ask for it). Keep those two states distinct in
   your reply.
 
-## The ask flow in conversation
+## The ask flow in conversation — and who confirms
+
+Confirmation is governed by the **confirmation policy** at
+`/workspace/media/confirmation-policy.md`. On first use, create it from
+`confirmation-policy.default.md` beside this skill. The live file is the
+authority; when the owner states a new rule in conversation ("always
+confirm series", "confirm anything over 40 GB"), update the file that day
+and journal it as a learned preference. Policy, in short:
 
 1. Resolve the title; state what you found (title, year, type).
-2. `ask_for_title` step 1 → show the returned summary to the owner.
-3. Owner confirms → step 2 with the token. Owner hesitates or goes quiet →
-   the token expires in 5 minutes and nothing was asked; say that once,
-   plainly, if they return to it later.
-4. After a successful ask, set the manifest entry's `outcome` to `queued`
+2. **Owner explicitly named this title** ("download season 1 of House",
+   "queue that one" about a trailer they just watched) → their request is
+   the confirmation. `ask_for_title` step 1, then spend the token yourself
+   in step 2, then report what was placed. Do not re-ask "are you sure?" —
+   delegated means delegated.
+3. **You suggested it** (curation pitch, a recommendation) or the match is
+   ambiguous → show the step-1 summary and wait for the owner's word. If
+   they go quiet, the token expires in 5 minutes and nothing was asked;
+   say that once, plainly, if they return to it later.
+4. The policy file's "always confirm" list (duplicates, other profiles,
+   anything added by the owner) overrides step 2 whenever it applies.
+   When a rule's application is genuinely unclear, that uncertainty is
+   itself a reason to confirm — judgement is what you're for.
+5. After a successful ask, set the manifest entry's `outcome` to `queued`
    (for trailer picks) and tell the owner the watcher will report when it
-   lands.
+   lands. Once downloading starts, report the size and quality actually
+   picked — outcomes are how the owner tunes the pick rules and this
+   policy.
+
+## Play-when-ready intents
+
+"Play the first episode when it's downloaded" is a standing instruction,
+not a conversation you can hold open. Record it durably, in two places:
+
+1. A **goal** via `goal_control`: objective naming the title and target
+   (e.g. "House M.D. S01E01 playing on a controllable session"), success
+   criteria, and a deadline — 12 hours unless the owner sets one.
+2. An entry in `/workspace/media/pending-playback.json`:
+   `{title, kind: movie|episode, series, season, episode, session:
+   any|<session id>, created: <iso>, deadline: <iso>, state: waiting}`.
+
+The ask-completion watcher (seeded schedule) works these intents every
+tick: if the target is in the library and a controllable session exists,
+it plays it, marks the intent `played`, checkpoints the goal, and sends
+one notification. If the target lands but no session is controllable, it
+notifies "ready when you are" and keeps the intent until the deadline.
+Past the deadline — not downloaded, backend down, whatever the cause — it
+expires the intent with exactly one explanatory notification. Never let an
+intent die silently, and never play anything hours later without the
+notification saying you did.
 
 ## Playback
 

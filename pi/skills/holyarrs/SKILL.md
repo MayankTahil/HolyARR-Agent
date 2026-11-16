@@ -29,15 +29,20 @@ problem, never retry in a loop.
 
 ## The ask protocol (the only mutation you own)
 
-`ask_for_title` is propose-first by design and mirrors how you must behave:
+`ask_for_title` is propose-first by design:
 
 1. First call (no token) returns a **summary of exactly what will be asked
    for** plus a single-use confirm token (5-minute expiry).
-2. Show that summary to the owner verbatim in substance — title, year, type,
-   and anything the summary says about quality or size.
-3. Only after the owner confirms, call again with the token. A token used
-   twice, or after expiry, fails; on failure, restart at step 1 and re-show
-   the summary — never silently re-ask.
+2. The token is spent by **you** — HolyArrs does not know or care whether a
+   human saw the summary. Whether you must show it to the owner first is a
+   *policy* question, answered by the confirmation policy (media-concierge
+   skill, `/workspace/media/confirmation-policy.md`): an explicit owner
+   request for a specific title is itself the confirmation, and you spend
+   the token immediately and report what was placed; agent-initiated
+   suggestions always show the summary and wait.
+3. A token used twice, or after expiry, fails; on failure, restart at
+   step 1 — and if policy required the owner's confirmation, re-show the
+   summary rather than silently re-asking.
 
 Asks have their own economy: **60 MCP calls/minute and 5 asks/hour per key**
 are the service limits, and the owner's account may have a lower ask limit —

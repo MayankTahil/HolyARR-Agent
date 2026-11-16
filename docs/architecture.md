@@ -35,6 +35,16 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
   curation against the taste profile), `media-concierge` (conversation
   playbook: manifest resolution, playback, completion notices,
   degraded-backend behaviour).
+- **Delegated confirmation + play-when-ready**: the HolyArrs confirm token
+  is spent by the agent; whether the owner sees a summary first is policy,
+  held in `/workspace/media/confirmation-policy.md` (default template ships
+  with the media-concierge skill; explicit owner requests self-confirm,
+  agent suggestions never do, and owner-stated rules update the file).
+  Future-tense instructions ("play E01 when it lands") are recorded as a
+  durable goal plus an entry in `/workspace/media/pending-playback.json`,
+  and the seeded 15-minute watcher fulfils or expires them — fresh Pi
+  session per tick with a `backend_status` health check, rather than a
+  long-lived polling subagent.
 - **Instantiation**: `.env.example` is the prerequisite contract;
   `scripts/media_check.py` (`./agent media-check`) verifies inputs, the
   media tree, both backends, the MCP handshake and tool set, and the agent
