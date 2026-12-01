@@ -13,7 +13,7 @@
     "The agent now receives HolyArrs events instantly and shows a Fresh Trailers widget on your home page."
   ],
   "category": "Assistant",
-  "licence": "Proprietary",
+  "licence": "PolyForm-Noncommercial-1.0.0",
   "repo": "https://github.com/MayankTahil/HolyARR-Agent",
   "support_url": "https://github.com/MayankTahil/HolyARR-Agent/issues",
   "icon_file": "icon.svg",

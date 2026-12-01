@@ -14,4 +14,4 @@
 - Run Python tests, TypeScript checks, and Compose validation for relevant changes.
 - Test real integrations before describing them as live validated.
 - Dreaming must retain source attribution, bounded inputs, receipts and reversible pruning.
-- License selection remains pending. Keep the repository private; do not add an open-source license.
+- Licensed under PolyForm Noncommercial 1.0.0 (see LICENSE; decided by the owner 2026-11-30). Keep the repository private until the owner decides otherwise; do not change the license without the owner's explicit instruction.
