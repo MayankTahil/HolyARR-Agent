@@ -15,6 +15,14 @@ FROM dependencies AS graph-dependencies
 COPY requirements-graph.lock /app/requirements-graph.lock
 RUN pip install --no-cache-dir -r /app/requirements-graph.lock --extra-index-url https://download.pytorch.org/whl/cpu
 
+FROM golang:1.23-bookworm AS plugin-build
+WORKDIR /plugin
+COPY plugin/go.mod ./
+COPY plugin/ .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/holyarr-agent-plugin-amd64 .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o /out/holyarr-agent-plugin-arm64 .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w" -o /out/holyarr-agent-plugin-armv7 .
+
 FROM dependencies AS base
 COPY pyproject.toml ./
 COPY src ./src

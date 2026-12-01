@@ -101,3 +101,35 @@ Note the separate vocabulary: the fine-grained names in
 `pages.home-widget`, …) are *plugin* permissions, approved per plugin in
 HolyArrs' UI. They are not API key scopes — HolyArrs refuses to start if
 they appear in `HOLYARRS_API_KEY_SCOPES`.
+
+## HolyArrs bridge plugin (media stack)
+
+The Go plugin in `plugin/` connects HolyArrs to the agent in real time: it
+forwards library/download events to the agent API as they happen (so
+play-when-ready and failure handling react in seconds, not at the watcher's
+15-minute cadence) and declares the Fresh Trailers home widget. It is an
+accelerator, not a requirement — without it, the watcher covers the same
+ground more slowly.
+
+Install (developer mode, unsigned local build):
+
+1. Stage the plugin into HolyArrs' developer folder:
+   `docker compose --profile install-plugin run --rm plugin-install`
+   (builds for amd64/arm64/armv7 and copies the host-arch binary +
+   manifest to `/config/plugins/_dev/holyarr-agent/`).
+2. In HolyArrs: enable **developer mode**, then install **HolyArrs Agent**
+   from the developer folder (Settings → Plugins).
+3. In the plugin's settings, set **Agent API URL** (default
+   `http://agent:8787` — the agent container on the Compose network) and
+   **Agent API token** (`AGENT_API_TOKEN` from `.env`).
+4. In the plugin's **Network** settings, add the agent as a custom host
+   with its port: `agent:8787`. (Plugins can only reach listed hosts;
+   LAN names need this owner-added entry.)
+5. Approve the **workspace** folder (read) so the plugin can read
+   `/workspace/media/trailer-manifest.json` for the widget. The stack
+   mounts the agent workspace read-only into the HolyArrs container for
+   exactly this.
+6. Approve the plugin's events and its one action (`pages.home-widget`).
+
+After plugin code changes, re-run step 1 and reload the plugin from the
+developer folder.
