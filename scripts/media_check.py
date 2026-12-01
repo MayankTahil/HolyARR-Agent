@@ -121,8 +121,20 @@ def main():
                              "Accept": "application/json, text/event-stream"},
                             {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         tools = {t.get("name") for t in body.get("result", {}).get("tools", [])}
-        report(tools == EXPECTED_MCP_TOOLS, "HolyArrs MCP tool set matches this agent's expectations",
-               "" if tools == EXPECTED_MCP_TOOLS else f"expected {sorted(EXPECTED_MCP_TOOLS)}, got {sorted(tools)} — a HolyArrs version change; review before relying on it")
+        missing = EXPECTED_MCP_TOOLS - tools
+        extras = tools - EXPECTED_MCP_TOOLS
+        if missing:
+            report(False, "HolyArrs MCP tool set covers this agent's expectations",
+                   f"missing {sorted(missing)} (got {sorted(tools)}) — a HolyArrs version change; review before relying on it")
+        elif extras:
+            # Since HolyArrs 1.3, installed plugins can expose their own MCP
+            # tools (plugin.*), so the list may legitimately exceed the seven
+            # built-ins. Extras are reported, not failed.
+            report(True, "HolyArrs MCP tool set covers this agent's expectations",
+                   f"extra tools beyond the expected seven: {sorted(extras)} — plugin-provided tools (plugin.*) are normal; review anything else",
+                   warn=True)
+        else:
+            report(True, "HolyArrs MCP tool set matches this agent's expectations")
 
     # 5. Jellyfin ---------------------------------------------------------------
     status, body = http("GET", jellyfin + "/System/Info/Public")

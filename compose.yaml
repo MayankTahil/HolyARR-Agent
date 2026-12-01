@@ -43,8 +43,7 @@ services:
   agent:
     <<: *runtime
     environment:
-      <<: *model
-      <<: *media
+      <<: [*model, *media]
       AGENT_API_TOKEN: ${AGENT_API_TOKEN:?Run ./agent init}
       AGENT_TIMEOUT_SECONDS: ${AGENT_TIMEOUT_SECONDS:-1800}
       HERDSMAN_ENABLED: "false"
@@ -80,8 +79,7 @@ services:
     <<: *runtime
     command: [dreamer]
     environment:
-      <<: *model
-      <<: *media
+      <<: [*model, *media]
       DREAMING_ENABLED: ${DREAMING_ENABLED:-true}
       DREAMING_SCHEDULE: ${DREAMING_SCHEDULE:-0 3 * * *}
       DREAMING_TIMEZONE: ${DREAMING_TIMEZONE:-UTC}
@@ -99,12 +97,14 @@ services:
       timeout: 5s
       retries: 5
   holyarrs:
-    image: holyarrs/holyarrs:1.1.4
+    image: holyarrs/holyarrs:1.3.13
     restart: unless-stopped
     environment:
       TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
       # AI apps (the MCP endpoint) are held back upstream unless this flag is set.
       HOLYARRS_FLAGS: "ai_apps"
+      # Pinned stack: no update nagging from inside the container.
+      HOLYARRS_UPDATE_CHECK: "off"
       # Own-keys metadata mode: no dependency on the hosted metadata server.
       HOLYARRS_METADATA_MODE: ${HOLYARRS_METADATA_MODE:-own}
       HOLYARRS_TMDB_KEY: ${TMDB_READ_TOKEN:-}
