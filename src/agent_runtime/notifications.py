@@ -6,15 +6,27 @@ import time
 from pathlib import Path
 
 
+_schemas_ready: set = set()
+
+
+def _ensure_schema(path) -> None:
+    key = str(path)
+    if key in _schemas_ready:
+        return
+    with sqlite3.connect(path, timeout=10) as db:
+        os.chmod(path, 0o600)
+        db.execute('CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, session TEXT, text TEXT, delivery TEXT, created REAL, received INTEGER DEFAULT 0, read INTEGER DEFAULT 0)')
+    _schemas_ready.add(key)
+
+
 def control(root, data):
     session = data.get('session_id', 'default')
     if not isinstance(session, str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}', session):
         raise ValueError('Invalid session')
     path = Path(root) / 'notifications.sqlite3'
+    _ensure_schema(path)
     with sqlite3.connect(path, timeout=10) as db:
-        os.chmod(path, 0o600)
         db.row_factory = sqlite3.Row
-        db.execute('CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, session TEXT, text TEXT, delivery TEXT, created REAL, received INTEGER DEFAULT 0, read INTEGER DEFAULT 0)')
         db.execute('BEGIN IMMEDIATE')
         action = data.get('action', 'list')
         if action == 'publish':

@@ -170,6 +170,8 @@ class Store:
             db.execute('BEGIN')
             revision = db.execute('SELECT revision FROM project_revisions WHERE project=?', (project,)).fetchone()
             rows = db.execute("SELECT * FROM experiences WHERE project=? AND active=1 ORDER BY created DESC LIMIT 2001", (project,)).fetchall()
+        # Keyword intersection over at most 2000 rows is fast enough for a single-owner
+        # journal and keeps recall dependency-free. Semantic ranking happens in the model.
         scored = []
         for row in rows[:2000]:
             body = json.loads(row["payload"])

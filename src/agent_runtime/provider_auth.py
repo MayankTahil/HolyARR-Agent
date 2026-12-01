@@ -8,7 +8,6 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from urllib.parse import urlsplit
 from .codex_auth import CodexLogin
 from .configure import private_write
 from .provider_settings import PROVIDERS, account_env, cli_binary, provider_home, route, select_mode, provider_catalog, browser_url, definition
@@ -86,7 +85,6 @@ class ClaudeLogin:
                 buffer = (buffer + block.decode(errors='replace'))[-16384:]
                 self._inspect_output(buffer,child)
                 for candidate in re.findall(r'https://[^\s\x1b]+(?=[\s\x1b])', buffer):
-                    parsed = urlsplit(candidate)
                     if browser_url(self.provider,candidate):
                         with self.lock:
                             if self.process is child and self.state in ('starting','awaiting_browser'):

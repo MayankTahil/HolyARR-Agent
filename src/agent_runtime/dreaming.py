@@ -1,6 +1,7 @@
 """Scheduled evidence review using a separate Pi instance; reversible pruning."""
 import hashlib
 import json
+import logging
 import os
 import re
 import threading
@@ -12,6 +13,8 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 from .configure import boolean, private_write
 from .turns import BusyError, run_turn
+
+_log = logging.getLogger(__name__)
 
 
 def cron_field(text, lower, upper):
@@ -275,6 +278,7 @@ class Dreamer:
                 receipt['prune_candidates']=self.candidates(config,catalog)
             receipt['status']='completed'
         except Exception as error:
+            _log.warning('Dreaming run %s failed: %s', identity, error, exc_info=True)
             receipt.update(status='failed',error=type(error).__name__)
         finally:
             receipt['finished']=time.time()
