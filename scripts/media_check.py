@@ -95,6 +95,21 @@ def main():
                ".secrets/holyarrs_api_key present (headless bootstrap)",
                "" if os.path.isfile(".secrets/holyarrs_api_key") else
                "HOLYARRS_API_KEY_FILE is set but the host file is missing — HolyArrs will refuse to start")
+    scopes = get("HOLYARRS_API_KEY_SCOPES")
+    if scopes:
+        # API key scopes are HolyArrs' coarse set; the fine-grained names
+        # (library.read, downloads.decisions.change, ...) are plugin
+        # permissions and HolyArrs refuses to start if they appear here.
+        held = {s.strip() for s in scopes.split(",") if s.strip()}
+        covered = {"read", "write"} <= held or "all" in held
+        report(covered, "HOLYARRS_API_KEY_SCOPES includes read+write",
+               "" if covered else
+               f"holds {sorted(held)} — the agent needs read (GET routes) and write (asks, decisions); fine-grained plugin permission names are rejected by HolyArrs at start")
+        extra = held & {"admin", "control", "all"}
+        if extra:
+            report(True, "HOLYARRS_API_KEY_SCOPES least privilege",
+                   f"{sorted(extra)} granted beyond the agent's needs (people/keys/restarts) — narrow to read,write",
+                   warn=True)
 
     # 2. Media tree -----------------------------------------------------------
     media_root = get("MEDIA_HOST_ROOT", "./media-data")
@@ -110,6 +125,32 @@ def main():
     status, body = http("GET", holyarrs + "/api/v1/health", {"X-Api-Key": get("HOLYARRS_API_KEY")})
     report(status == 200, "HolyArrs REST /api/v1/health with API key",
            "" if status == 200 else f"got {status}: {body if status else 'unreachable — is the stack up?'}")
+    # Version drift vs the compose pin (docs/upgrade.md). /health may not
+    # expose a version; then say so instead of guessing.
+    PIN_MINOR = (1, 3)  # holyarrs/holyarrs:1.3.13 in compose.yaml
+    ver = None
+    if isinstance(body, dict):
+        for k in ("version", "Version", "app_version", "appVersion"):
+            if isinstance(body.get(k), str):
+                ver = body[k]
+                break
+    if ver:
+        try:
+            parts = tuple(int(x) for x in ver.strip().lstrip("v").split(".")[:2])
+            drift = (parts[0] - PIN_MINOR[0]) * 100 + (parts[1] - PIN_MINOR[1])
+            if drift >= 2:
+                report(True, f"HolyArrs version {ver} vs pin 1.3.x",
+                       "more than a minor version ahead of the pin — re-baseline per docs/upgrade.md", warn=True)
+            elif drift == 1:
+                report(True, f"HolyArrs version {ver} vs pin 1.3.x",
+                       "one minor version ahead of the pin; review before the next bump")
+            else:
+                report(True, f"HolyArrs version {ver} vs pin 1.3.x")
+        except ValueError:
+            report(True, "HolyArrs version check", f"unparsable version {ver!r}; compare manually", warn=True)
+    elif status == 200:
+        report(True, "HolyArrs version check",
+               "/health exposes no version; compare manually against the compose pin", warn=True)
 
     # 4. HolyArrs MCP handshake -------------------------------------------------
     status, body = http("POST", holyarrs + "/api/v1/mcp",

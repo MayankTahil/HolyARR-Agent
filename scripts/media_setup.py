@@ -309,6 +309,11 @@ def main():
             "HOLYARRS_OWNER_NAME": name,
             "HOLYARRS_OWNER_PASSWORD_FILE": "/run/secrets/holyarrs_owner",
             "HOLYARRS_API_KEY_FILE": "/run/secrets/holyarrs_api_key",
+            # Coarse API key scopes (HolyArrs validates against
+            # health_read/read/write/admin/control/all/mcp and refuses
+            # to start on anything else). The fine-grained names
+            # (library.read, downloads.decisions.change, ...) are
+            # plugin permissions, not API key scopes.
             "HOLYARRS_API_KEY_SCOPES": "read,write",
             "HOLYARRS_API_KEY": api_key,
         })

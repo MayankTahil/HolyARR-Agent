@@ -74,3 +74,30 @@ and Keychain, though macOS may ask for Keychain approval after a changed build.
 Record the chosen Git commit for both hosts; deploy matching main revisions for
 the bundled client/API contract. An existing deployment does not update merely
 because main was merged; follow [the upgrade guide](redeployment.md).
+
+## HolyArrs API key scopes (media stack)
+
+The agent's REST API key (`HOLYARRS_API_KEY`) holds exactly two of HolyArrs'
+coarse API key scopes:
+
+| Scope | Used for |
+|---|---|
+| `read` | GET routes that hand out no secrets: library browsing, download state and failure reasons, request lists, health |
+| `write` | Every other non-admin route: making asks, submitting download decisions (turn down / search / import), removing a download with re-search |
+
+Deliberately excluded: `admin` (people, invites, API keys, passwords,
+restore), `control` (part switches, whole-app restart/shutdown), and
+`health_read` (a monitoring-only subset of `read`). The MCP key is a
+separate key with the `mcp` scope plus permission groups (See + Add); an
+AI key holds no other scope.
+
+`./agent setup` creates the REST key with exactly `read,write` (via the
+headless bootstrap's `HOLYARRS_API_KEY_SCOPES`, or the fallback key-mint
+call). For a manual install, create the key in **Settings → API** with
+read + write.
+
+Note the separate vocabulary: the fine-grained names in
+`plugin/holyarrs-plugin.json` (`library.read`, `downloads.decisions.change`,
+`pages.home-widget`, …) are *plugin* permissions, approved per plugin in
+HolyArrs' UI. They are not API key scopes — HolyArrs refuses to start if
+they appear in `HOLYARRS_API_KEY_SCOPES`.
