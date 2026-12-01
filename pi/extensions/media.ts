@@ -101,6 +101,52 @@ export default function (pi: ExtensionAPI) {
   }));
 
   pi.registerTool(defineTool({
+    name: "holyarrs_needs_decision", label: "HolyArrs Needs a decision (REST)",
+    description: "List HolyArrs slots waiting on Needs a decision — imports that could not finish on their own (why: ran_out, conflict, not_replaced, not_sent, link_refused, taken), each with the reason, the release involved, and whether a review file can be imported. Read this before holyarrs_decide; it is the import-side counterpart of the downloads tool's failure view.",
+    parameters: Type.Object({}, { additionalProperties: false }),
+    async execute(_id, _params, signal) {
+      return textResult(await fetchJson(HOLYARRS(), "/api/v1/needs-decision", holyarrsHeaders(), undefined, signal));
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "holyarrs_decide", label: "Submit a HolyArrs download decision",
+    description: "Decide one Needs-a-decision slot. turn_down rejects the current release (bad release: unpack failure, corrupt file, wrong content) — HolyArrs then searches for the next-best release on its own; count it as the one re-search per title per incident. search queues a fresh search now (ran_out: nothing found yet). import imports the review file (only when the item lists import_file; replace overwrites an existing copy). stop stops looking for this title. Do not decide infrastructure failures (downloader unreachable, Usenet outage) — those resolve themselves. Check the downloads tool's StateReason first.",
+    parameters: Type.Object({
+      slot_id: Type.Number(),
+      action: Type.Union([Type.Literal("search"), Type.Literal("turn_down"), Type.Literal("stop"), Type.Literal("import")]),
+      pack: Type.Optional(Type.Boolean()),
+      replace: Type.Optional(Type.Boolean()),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const body: Record<string, unknown> = { action: params.action };
+      if (params.pack !== undefined) body.pack = params.pack;
+      if (params.replace !== undefined) body.replace = params.replace;
+      return textResult(await fetchJson(HOLYARRS(), `/api/v1/needs-decision/${params.slot_id}/decide`, holyarrsHeaders(),
+        { method: "POST", body: JSON.stringify(body) }, signal));
+    },
+  }));
+
+  pi.registerTool(defineTool({
+    name: "holyarrs_download_remove", label: "Remove a HolyArrs download",
+    description: "Remove a download that failed before import. turn_down=true + search_again=true rejects the release and queues a re-pick — the download-level counterpart of holyarrs_decide for failures that never reached Needs a decision. Omitted flags fall back to HolyArrs' Settings > Downloaders defaults. One re-search per title per incident; a second failure of the same title is escalated to the owner, not retried.",
+    parameters: Type.Object({
+      download_id: Type.Number(),
+      turn_down: Type.Optional(Type.Boolean()),
+      search_again: Type.Optional(Type.Boolean()),
+      delete_files: Type.Optional(Type.Boolean()),
+    }, { additionalProperties: false }),
+    async execute(_id, params, signal) {
+      const body: Record<string, unknown> = {};
+      if (params.turn_down !== undefined) body.turn_down = params.turn_down;
+      if (params.search_again !== undefined) body.search_again = params.search_again;
+      if (params.delete_files !== undefined) body.delete_files = params.delete_files;
+      return textResult(await fetchJson(HOLYARRS(), `/api/v1/downloads/${params.download_id}/remove`, holyarrsHeaders(),
+        { method: "POST", body: JSON.stringify(body) }, signal));
+    },
+  }));
+
+  pi.registerTool(defineTool({
     name: "jellyfin_sessions", label: "Jellyfin sessions",
     description: "Connected Jellyfin clients. Only sessions with SupportsRemoteControl=true can be told to play something; a TV that is off or has the app closed does not appear as controllable.",
     parameters: Type.Object({}, { additionalProperties: false }),
