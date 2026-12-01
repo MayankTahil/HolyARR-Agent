@@ -18,7 +18,7 @@ test-results/
 /volumes/
 /sandboxes/
 /checkpoints/
-# Local install of the canonical skill maintained in pi-os-docs.
+# Local install of the owner's canonical skills (maintained separately).
 /.claude/skills/standalone-agent-dev/
 /.claude/skills/interrogation/
 /.claude/skills/agent-diagnostics/

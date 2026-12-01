@@ -1,10 +1,10 @@
 # Fresh installation: agent backend and Agent Voice
 
 This is the installation path for a new owner, without the developer's saved
-credentials, app, model cache or private deployment overrides. Backend source is maintained in `MayankTahil/agent`, on `main`;
-Mac source is maintained separately in private `MayankTahil/agent-voice`, on `main`. The repository is
-private: the new owner needs GitHub access before cloning. Clone the client repository only when building the Mac app. No special backend
-feature branch is required.
+credentials, app, model cache or private deployment overrides. Backend source
+is this repository, on `main`; the Mac client is maintained separately as its
+own project. Clone the client repository only when building the Mac app. No
+special backend feature branch is required.
 
 ## 1. Prepare the backend host
 
@@ -15,8 +15,8 @@ its exact model ID; local inference is optional. See
 credentials are supplied by the owner, never included in the clone.
 
 ```sh
-git clone git@github.com:MayankTahil/agent.git
-cd agent
+git clone https://github.com/MayankTahil/HolyARR-Agent.git
+cd HolyARR-Agent
 git switch main
 ./agent init
 ```
@@ -44,16 +44,16 @@ Do not bypass its sandbox to make onboarding pass.
 
 ## 2. Install the separate Mac client
 
-Follow [agent-voice installation](https://github.com/MayankTahil/agent-voice/blob/main/docs/install.md).
-It builds independently of the backend and supports HTTPS or an existing SSH
-forward to the backend's loopback API. A remote Mac needs only the client API
-token, entered privately in Settings, not a copy of the server's .env.
+Install the companion Mac voice client (a separate project) following its own
+installation guide. It builds independently of the backend and supports HTTPS
+or an existing SSH forward to the backend's loopback API. A remote Mac needs
+only the client API token, entered privately in Settings, not a copy of the
+server's .env.
 
-For a backend deployment on this Mac, clone agent-voice beside this checkout and
-use the compatibility launcher:
+For a backend deployment on this Mac, place the client checkout beside this
+one and use the compatibility launcher:
 
 ```sh
-git clone git@github.com:MayankTahil/agent-voice.git ../agent-voice
 ./agent voice --client-repo ../agent-voice
 ```
 

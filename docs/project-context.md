@@ -1,8 +1,7 @@
 # Context carried forward
 
-Prepared from the source repository and the relevant saved working history:
-`[Agent OS] pi-os-admin`, `[Agent OS] CPU-Pi-OS-Test`, and
-`[Agent-OS] SLM Training`. The source commit is pinned in `upstream.json`.
+Prepared from the predecessor project's source and the relevant saved
+working history.
 Private transcripts, credentials, existing memories and deployment state were not
 copied into this new repository. This is an architectural synthesis, not an export
 of every conversation or the existing deployment's personal data.

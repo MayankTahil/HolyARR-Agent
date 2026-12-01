@@ -7,8 +7,7 @@ The [architecture](architecture.md) describes ownership; the
 the [roadmap](development-roadmap.md) distinguishes completed and planned work.
 Those historical results do not establish the health of another installation.
 
-The portable developer skill is maintained in
-[pi-os-docs/skills/agent-maintenance](https://github.com/MayankTahil/pi-os-docs/tree/main/skills/agent-maintenance).
+The portable developer skill is maintained separately by the owner.
 This guide also works from an agent-only clone. Developer skills belong in the
 host coding agent's skill directory; Bilbo's runtime skills are a separate catalog.
 
@@ -193,6 +192,6 @@ It creates a reviewable provider blueprint and runtime skill, maps the backend a
 client contracts, and separates source coverage from owner login and verified
 execution. Existing providers use provider_login and provider_configure directly.
 
-The local Mac app is maintained in separate private MayankTahil/agent-voice.
+The local Mac app is maintained as a separate client project.
 Its standalone client tests and optional AGENT_BACKEND_SOURCE cross-check live
 there; backend API, privacy and packaged Pi checks remain here. See install.md.

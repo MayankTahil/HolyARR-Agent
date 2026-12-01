@@ -9,7 +9,7 @@ original failures.
 ## Edition and method
 
 Tested runtime source:
-[`3f32b3f53a42289f1bf356d192e5fce982be7876`](https://github.com/MayankTahil/agent/tree/3f32b3f53a42289f1bf356d192e5fce982be7876).
+`3f32b3f53a42289f1bf356d192e5fce982be7876`.
 This report and its navigation updates do not change that runtime.
 
 | Component | Tested configuration |

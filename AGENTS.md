@@ -10,7 +10,7 @@
 - Never commit provisioned sandbox volumes, database files, session/trace exports,
   private deployment overrides, checkpoints or workspace contents. Commit reusable
   source, synthetic test fixtures and configuration examples with placeholders.
-- Preserve upstream provenance in upstream.json; record adaptations in docs/architecture.md.
+- Record adaptations in docs/architecture.md. References to the owner's private predecessor repositories were removed 2026-11-30 when this repository went public; do not reintroduce them.
 - Run Python tests, TypeScript checks, and Compose validation for relevant changes.
 - Test real integrations before describing them as live validated.
 - Dreaming must retain source attribution, bounded inputs, receipts and reversible pruning.

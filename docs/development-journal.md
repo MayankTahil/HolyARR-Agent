@@ -8,20 +8,20 @@ Each later milestone should append its result here rather than rewrite history.
 ## 2026-10-17 — Starting Milestone 1
 
 **Starting point:** seven-sprint planning save point
-[`abef59052c5ca18951ec3492a3a69894fea2dc1c`](https://github.com/MayankTahil/agent/commit/abef59052c5ca18951ec3492a3a69894fea2dc1c).
+`abef59052c5ca18951ec3492a3a69894fea2dc1c`.
 The evaluated runtime remains
-[`3f32b3f53a42289f1bf356d192e5fce982be7876`](https://github.com/MayankTahil/agent/commit/3f32b3f53a42289f1bf356d192e5fce982be7876).
-The [prior capability report](https://github.com/MayankTahil/agent/blob/90a1e400bb80f545cc723827d58202cf9d9e0681/docs/capability-baseline.md)
+`3f32b3f53a42289f1bf356d192e5fce982be7876`.
+The prior capability report
 records 24 live turns and motivates the original correction, stale-recall and
 checklist cases. Those findings remain historical evidence, not newly repeated tests.
 
 **Discovery:** a memory record's `verified` status is a caller assertion.
-[`Store.record`](https://github.com/MayankTahil/agent/blob/3f32b3f53a42289f1bf356d192e5fce982be7876/src/pi_os_admin/store.py)
+`Store.record`
 requires an evidence string but does not independently validate the stated result.
 It correctly checks active/same-project `supersedes` targets when supplied; it
 cannot prevent a caller from omitting that relationship and choosing another
 project. Likewise,
-[`final_answer`](https://github.com/MayankTahil/agent/blob/3f32b3f53a42289f1bf356d192e5fce982be7876/src/agent_runtime/turns.py)
+`final_answer`
 checks response completion, not artifact correctness. The first milestone therefore
 adds host-owned evaluator outcomes rather than silently promoting these claims.
 
@@ -47,7 +47,7 @@ deterministic fault fixture; live tool fault injection has not been performed.
 
 ## 2026-10-17 — Milestone 1 qualified: independent outcomes
 
-**Evaluator commit:** [`29d10d30a5bb21836260d044d064d083035b2643`](https://github.com/MayankTahil/agent/commit/29d10d30a5bb21836260d044d064d083035b2643).
+**Evaluator commit:** `29d10d30a5bb21836260d044d064d083035b2643`.
 The live batch used a clean checkout at that revision. The candidate runtime
 remained `3f32b3f53a42289f1bf356d192e5fce982be7876`. No repair, prompt change,
 backend switch or container recreation was included in this measurement.
@@ -78,12 +78,12 @@ by itself establish a cause or a safe reduction in context.
 
 **Code evidence at the tested revision:**
 
-- [Synthetic scenario prompts and alternate inputs](https://github.com/MayankTahil/agent/blob/29d10d30a5bb21836260d044d064d083035b2643/src/agent_eval/cases.py).
-- [Outcome contract and artifact/correction/recall graders](https://github.com/MayankTahil/agent/blob/29d10d30a5bb21836260d044d064d083035b2643/src/agent_eval/outcomes.py), especially `grade_recall` and `outcome`.
-- [Bounded journal/file/tool evidence collection](https://github.com/MayankTahil/agent/blob/29d10d30a5bb21836260d044d064d083035b2643/src/agent_eval/probe.py).
-- [Scenario ordering, private receipts and non-replay behavior](https://github.com/MayankTahil/agent/blob/29d10d30a5bb21836260d044d064d083035b2643/src/agent_eval/runner.py).
-- [Explicit target ownership and health checks](https://github.com/MayankTahil/agent/blob/29d10d30a5bb21836260d044d064d083035b2643/src/agent_eval/target.py).
-- [Deterministic failure controls](https://github.com/MayankTahil/agent/blob/29d10d30a5bb21836260d044d064d083035b2643/tests/test_evaluation.py), including `test_silent_write_claim_and_wrong_checklist_cannot_pass` and `test_stale_or_fabricated_recall_cannot_pass`.
+- Synthetic scenario prompts and alternate inputs.
+- Outcome contract and artifact/correction/recall graders, especially `grade_recall` and `outcome`.
+- Bounded journal/file/tool evidence collection.
+- Scenario ordering, private receipts and non-replay behavior.
+- Explicit target ownership and health checks.
+- Deterministic failure controls, including `test_silent_write_claim_and_wrong_checklist_cannot_pass` and `test_stale_or_fabricated_recall_cannot_pass`.
 
 Private run receipts retain the exact prompts, session/run/record IDs, observations,
 filtered tool evidence, checker fingerprint and source hashes. Only this sanitized
@@ -168,7 +168,7 @@ qualification uses new synthetic sessions after deployment of this change.
 ## 2026-10-17 — Milestone 2 qualified: current memory and explicit degradation
 
 **Tested agent/memory runtime and live harness:**
-[`1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d`](https://github.com/MayankTahil/agent/commit/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d).
+`1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d`.
 Both final batches began from that clean maintained checkout. The original
 Milestone 1 evaluator files remain byte-identical to `29d10d30a5bb21836260d044d064d083035b2643`;
 checker fingerprint `004dac16698bc28766920e8209088a0da0bb68c0e6a2ad7cf2c909b8a6a9cd2b`.
@@ -217,11 +217,11 @@ replayed. Those auxiliary improvements remain open work.
 
 **Reusable code and test evidence:**
 
-- [Transactional revisions, snapshots and correction lineage](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/src/pi_os_admin/store.py).
-- [Scope/tool constraints, final-answer checks and bounded read-only repair](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/pi/lib/memory-guard.ts).
-- [Derived-result warnings and journal fallback](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/src/pi_os_admin/memory.py) and [journal-preserving supervision](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/src/agent_runtime/services.py).
-- [Live acceptance harness](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/tests/check_memory_live.py) and [actual compaction/scope probes](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/tests/memory_live_probe.py).
-- [Real pinned Pi failure fixtures](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/tests/check_memory_runtime.py), [17 guard tests](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/tests/memory-guard.test.mjs), and [journal/API regressions](https://github.com/MayankTahil/agent/blob/1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d/tests/test_memory_freshness.py).
+- Transactional revisions, snapshots and correction lineage.
+- Scope/tool constraints, final-answer checks and bounded read-only repair.
+- Derived-result warnings and journal fallback and journal-preserving supervision.
+- Live acceptance harness and actual compaction/scope probes.
+- Real pinned Pi failure fixtures, 17 guard tests, and journal/API regressions.
 
 **Validation and deployment:** 102 Python tests, 17 compiled guard tests, pinned
 TypeScript, real Pi protocol fixtures, shell syntax and base/Codex-overlay Compose
@@ -275,8 +275,8 @@ HTTP/worker deployment qualification is pending at this entry.
 
 ### Milestone 2.1 deployed qualification
 
-Memory runtime [`dc65ca8bd16a99ff5ca80a3a9054def863ae7277`](https://github.com/MayankTahil/agent/commit/dc65ca8bd16a99ff5ca80a3a9054def863ae7277),
-implementation [`75898bb2f38f6eabffafb39285d0f784b4c47749`](https://github.com/MayankTahil/agent/commit/75898bb2f38f6eabffafb39285d0f784b4c47749),
+Memory runtime `dc65ca8bd16a99ff5ca80a3a9054def863ae7277`,
+implementation `75898bb2f38f6eabffafb39285d0f784b4c47749`,
 passed all ten deployed API/normal-worker acceptance checks on fresh fixtures.
 Native Letta projections were verified and committed. Synthesis initially took
 0.891 seconds (180 input / 105 output tokens); Qwen graph extraction preserved
@@ -350,11 +350,11 @@ a new trial. The original Milestone 1 evaluator files remain untouched.
 ## 2026-10-17 — Milestone 3 live qualification complete
 
 **Tested agent/memory runtime:**
-[`6a42e7a88a613a52532ef6522b9312acf5cbdcee`](https://github.com/MayankTahil/agent/commit/6a42e7a88a613a52532ef6522b9312acf5cbdcee).
+`6a42e7a88a613a52532ef6522b9312acf5cbdcee`.
 **Live harness:**
-[`5e67fe0b700e5b05fa10db2561a2daf84c3202c1`](https://github.com/MayankTahil/agent/commit/5e67fe0b700e5b05fa10db2561a2daf84c3202c1).
+`5e67fe0b700e5b05fa10db2561a2daf84c3202c1`.
 Implementation began at
-[`2f0748e33feaac1051389ebb598bf1daa9e5ff82`](https://github.com/MayankTahil/agent/commit/2f0748e33feaac1051389ebb598bf1daa9e5ff82), with the packaging
+`2f0748e33feaac1051389ebb598bf1daa9e5ff82`, with the packaging
 repair and separately retained harness corrections above. No Hindsight dependency
 or generalized plugin framework was introduced.
 
@@ -384,11 +384,11 @@ work; it is not a reliability estimate or complete cost measurement. No special
 model coaching or skills from sandbox volumes were committed to source.
 
 **Code evidence at tested commits:**
-[approval/credential/attempt contract](https://github.com/MayankTahil/agent/blob/6a42e7a88a613a52532ef6522b9312acf5cbdcee/src/pi_os_admin/capabilities.py),
-[reviewed skill activation](https://github.com/MayankTahil/agent/blob/6a42e7a88a613a52532ef6522b9312acf5cbdcee/src/agent_runtime/skills.py),
-[Pi discovery tool](https://github.com/MayankTahil/agent/blob/6a42e7a88a613a52532ef6522b9312acf5cbdcee/pi/extensions/services.ts),
-[unfamiliar CSV helper](https://github.com/MayankTahil/agent/blob/6a42e7a88a613a52532ef6522b9312acf5cbdcee/examples/skills/worklog-summary/scripts/summarize.py),
-and [live acceptance cases](https://github.com/MayankTahil/agent/blob/5e67fe0b700e5b05fa10db2561a2daf84c3202c1/tests/check_capabilities_live.py).
+approval/credential/attempt contract,
+reviewed skill activation,
+Pi discovery tool,
+unfamiliar CSV helper,
+and live acceptance cases.
 
 **Limits:** this qualifies one bounded connector and skill lifecycle, not all
 external tools or adversarial containment of the owner/agent shell. Skills are
@@ -425,7 +425,7 @@ contracts, state compatibility and rollback rather than assuming source rollback
 reverses a data migration.
 
 **Evidence reviewed:** source edition
-[`cda651cced9739b491be0da1261b03df358d3e99`](https://github.com/MayankTahil/agent/commit/cda651cced9739b491be0da1261b03df358d3e99),
+`cda651cced9739b491be0da1261b03df358d3e99`,
 including the journal's retained synthesis, collector, bundle and packaging failures.
 Manually traced four maintainer scenarios to their code/tests: a synthesis timeout,
 a correct artifact with missing collected shell arguments, non-root image startup
@@ -539,7 +539,7 @@ checker edition; the frozen M1 baseline remains unchanged.
 ### Strengthened Milestone 4 live qualification
 
 Runtime and M4 harness
-[`a3094cde1b8ad87d1248d26d8f98bd66fbf4bd9c`](https://github.com/MayankTahil/agent/commit/a3094cde1b8ad87d1248d26d8f98bd66fbf4bd9c)
+`a3094cde1b8ad87d1248d26d8f98bd66fbf4bd9c`
 passed all **29** assertions on a fresh synthetic goal. This includes exact
 revision-1/revision-2 JSON artifacts, per-run quiet progress, fresh-session memory
 scope/checkpoint continuation, duplicate dispatch before/after recreation,
