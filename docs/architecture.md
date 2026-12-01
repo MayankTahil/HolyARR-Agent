@@ -5,8 +5,9 @@
 Forked from MayankTahil/agent @ 58ef77a (2026-10-19) to build a single-purpose
 media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
 
-- **One Compose project** now includes `holyarrs` (pinned 1.1.4,
-  `HOLYARRS_FLAGS=ai_apps`, own-keys metadata mode), `jellyfin` (10.10),
+- **One Compose project** now includes `holyarrs` (pinned 1.3.13,
+  re-baselined from 1.1.4 on 2026-11-30; `HOLYARRS_FLAGS=ai_apps`,
+  own-keys metadata mode), `jellyfin` (10.10),
   `qbittorrent` and `nzbget`, all mounting one host media tree at
   `/data/media` so paths are identical in every container.
 - **Removed from the deployment**: Neo4j/Graphiti (`GRAPH_ENABLED=false`,
@@ -59,9 +60,11 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
   owner password is used for one transient session and discarded.
   Pick rules are deliberately left to the UI (free-form rule body).
   DRAFT — UNVALIDATED: written against the HolyArrs 1.1.4 OpenAPI
-  schemas; first live run (Brev test instance) is expected to fix the
-  flagged soft spots (folder/downloader `kind` strings, key-response
-  shapes, NZBGet `saveconfig`).
+  schemas, re-diffed against the 1.3.x OpenAPI and source on
+  2026-11-30 (no wizard field removed or newly required; folder and
+  downloader `kind` strings proven from source — folder kind is
+  `show`, not `tv`). First live run is expected to fix the remaining
+  soft spots (key-response shapes, NZBGet `saveconfig`).
 - **Dockerfile**: adds `ffmpeg`, `jq`, and pinned `yt-dlp` for trailer
   materialization.
 - **Not yet live-validated**: this fork has been syntax- and

@@ -18,7 +18,12 @@ judgement at ranking time is the product — the services do the fetching.
   as a first draft.
 - **Signals since last run**: Jellyfin played/finished/favorite changes and
   trailer behaviour (watched-to-end, skipped fast) from the manifest's
-  `outcome` fields and `jellyfin_userdata`.
+  `outcome` fields and `jellyfin_userdata`. HolyArrs also tracks watched
+  titles itself (REST `/api/v1/my/watched`) — a second, independent watch
+  signal; when the two disagree, Jellyfin's playback record wins.
+- **Scores when present**: Explore metadata may carry IMDb / Rotten
+  Tomatoes / Metacritic scores (when the owner has configured them).
+  Use them as one scoring input when present; never require them.
 - **Don't-re-pick list**: `/workspace/media/never-again.md` — titles the owner
   rejected or already has. A title here is excluded without discussion.
 

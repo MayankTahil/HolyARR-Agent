@@ -51,6 +51,13 @@ If an ask needs owner approval inside HolyArrs (some setups hold asks for
 approval), the ask sits in a pending state: tell the owner it is awaiting
 *their* approval in HolyArrs; you cannot approve your own asks.
 
+Asking for 4K is a per-person permission the owner grants inside HolyArrs.
+If an ask is refused on quality grounds, suspect that permission before
+suspecting the title: report it once, name the grant as the owner's move,
+and do not retry in a loop. (Per-ask quality is still not yours to set —
+`ask_for_title` takes no quality parameter; what gets picked remains the
+owner's Pick rules.)
+
 ## Reading state like an operator
 
 - **"What's downloading?"** → MCP `downloads` (progress, client, state).
@@ -62,6 +69,10 @@ approval), the ask sits in a pending state: tell the owner it is awaiting
   reconcile. An ask's lifecycle: asked → searching → downloading →
   importing → in library. `/api/v1/titles/{id}/search-outcome` explains a
   search that found nothing acceptable (usually pick rules, not absence).
+  HolyArrs also distinguishes "releases were found but none fit the Pick
+  rules" from "nothing was found" — narrate the first as a pick-rules
+  outcome (the owner's rules rejected everything on offer), never as the
+  title being unavailable.
 - **A download failed (incl. Usenet unpack failures)** → this is the
   playbook the watcher runs before it ever reports an intent expired:
   1. MCP `downloads` shows the failed state; REST
@@ -79,7 +90,11 @@ approval), the ask sits in a pending state: tell the owner it is awaiting
      it again: trigger one (a new ask, or the title's search) and let the
      next-best release download. **One** automatic re-search per title per
      incident; a second failure of the same title is escalated to the
-     owner with both reasons, not retried in a loop.
+     owner with both reasons, not retried in a loop. Since HolyArrs 1.3,
+     HolyArrs itself retries failed imports and reuses already-found
+     search results after a failed download — check the attempts view
+     first, and count HolyArrs' own retry as the one re-search already
+     spent. Never double-handle a failure HolyArrs is already retrying.
   3. Disk-space reasons are reported with the numbers from
      `/api/v1/health/disks`; deleting things is out of your scope.
   4. Your blind spot, stated honestly when it matters: you see HolyArrs'
@@ -108,6 +123,12 @@ HolyArrs broken.
 
 ## Hard rules
 
+- **Hands-off mode stays off.** HolyArrs can be set to send downloads and
+  never touch a file (no import, no rename). This deployment depends on
+  HolyArrs importing — completion detection and Jellyfin refreshes ride on
+  it. If downloads complete but nothing ever imports, name Hands-off mode
+  as a suspect for the owner to check; it is their setting, not yours to
+  change.
 - Never attempt settings, sources, downloader configuration, user or key
   management, file moves/deletes, or ask approvals — the MCP refuses most of
   it by design; do not route around a refusal via REST.

@@ -20,6 +20,9 @@
 ## Report afterwards (no confirmation needed, always disclose)
 - The size and quality of what was actually picked for every ask, once
   downloading starts — the owner judges the pick rules by outcomes.
+- An ask refused because the agent's person lacks HolyArrs' 4K
+  permission: report it once, name the grant as the owner's move, and
+  stop. Never retry a permission refusal automatically.
 
 ## Owner-tunable examples (statements the owner can make at any time)
 - "Always confirm series, movies are fine." / "Confirm anything over
