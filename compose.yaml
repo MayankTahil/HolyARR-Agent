@@ -108,10 +108,19 @@ services:
       # Own-keys metadata mode: no dependency on the hosted metadata server.
       HOLYARRS_METADATA_MODE: ${HOLYARRS_METADATA_MODE:-own}
       HOLYARRS_TMDB_KEY: ${TMDB_READ_TOKEN:-}
+      # Headless first-run bootstrap (written by ./agent setup): when set,
+      # HolyArrs creates the owner + one API key from the secret files at
+      # start. Empty = off (normal first-run wizard). Scopes must stay
+      # empty while the key file is unset — HolyArrs refuses that pairing.
+      HOLYARRS_OWNER_NAME: ${HOLYARRS_OWNER_NAME:-}
+      HOLYARRS_OWNER_PASSWORD_FILE: ${HOLYARRS_OWNER_PASSWORD_FILE:-}
+      HOLYARRS_API_KEY_FILE: ${HOLYARRS_API_KEY_FILE:-}
+      HOLYARRS_API_KEY_SCOPES: ${HOLYARRS_API_KEY_SCOPES:-}
     ports: ["${HOLYARRS_PORT:-6262}:6262"]
     volumes:
       - holyarrs-config:/config
       - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
+      - ./.secrets:/run/secrets:ro
     networks: [backend]
   jellyfin:
     image: jellyfin/jellyfin:10.10

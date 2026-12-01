@@ -11,7 +11,11 @@ and Jellyfin web UIs, injecting each answer into the right service as it
 is given:
 
   1. Model backend + TMDB token            -> written to .env
-  2. HolyArrs owner account                -> POST /api/v1/auth/setup
+  2. HolyArrs owner account                -> headless bootstrap files
+                                              (HOLYARRS_OWNER_* /
+                                              HOLYARRS_API_KEY_*), with
+                                              POST /api/v1/auth/setup as
+                                              the fallback
   3. HolyArrs library folders              -> POST /api/v1/library-folders
   4. Download clients registered           -> POST /api/v1/downloaders
   5. NZBGet news server (Usenet provider)  -> NZBGet JSON-RPC config
@@ -32,8 +36,12 @@ Secrets discipline (by design, not by promise):
     never shown in a summary.
   * A credential goes to exactly two places: the service it belongs to,
     and .env (mode 0600) when the agent itself needs it at runtime.
-  * The HolyArrs owner password is used to open one transient session
-    for this run and is then discarded; it is NOT stored anywhere.
+  * The HolyArrs owner password opens one transient session for this
+    run and is then discarded. On the headless path it is also written
+    once to .secrets/holyarrs_owner (0600) for HolyArrs to read at
+    start, and this wizard deletes that file after login — HolyArrs
+    reads it only while no owner exists. On the fallback path it is
+    never stored.
   * No part of this interview passes through the LLM. The agent learns
     afterwards, from media-check, that keys exist and work — never
     what they are.
@@ -50,8 +58,11 @@ removed or made newly required, and the `kind` strings are now proven
 from source (library folders: movie/show/music — "show", not "tv";
 downloaders: nzbget/qbittorrent; media servers: jellyfin). Still not
 run against live services. Known soft spots, in order:
-  * The response shape of /auth/ai-connect and /auth/keys (the minted
-    key is extracted defensively from several plausible field names).
+  * The response shape of /auth/ai-connect and /auth/keys for the MCP
+    key (extracted defensively from several plausible field names).
+    The REST key needs no extraction on the headless path: the wizard
+    generates it (`hak_` + base64url of 32 random bytes, the shape
+    HolyArrs' own source specifies) and HolyArrs adopts it from file.
   * Key `scopes`: the OpenAPI schema documents only all/control, while
     HolyArrs' dev docs list read/write/mcp among key scopes. This
     wizard follows the dev docs; degrade-to-manual covers rejection.
@@ -64,7 +75,10 @@ First live run: expect to fix these in place; media-check is the judge.
 import getpass
 import json
 import os
+import secrets
+import subprocess
 import sys
+import time
 import urllib.request
 import urllib.error
 
@@ -112,6 +126,15 @@ def write_env(path, updates):
         f.writelines(lines)
     os.chmod(tmp, 0o600)
     os.replace(tmp, path)
+
+
+def write_secret_file(path, value):
+    """Write one credential to its own 0600 file (headless bootstrap)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(value + "\n")
+    os.chmod(path, 0o600)
 
 
 # --------------------------------------------------------------------------
@@ -257,14 +280,73 @@ def main():
         state.get("initialized"))
     owner_name = ask("HolyArrs owner username", "owner")
     owner_pw = ask_secret("HolyArrs owner password (used once, not stored)")
+
+    def headless_bootstrap(name, password):
+        """HolyArrs creates the owner + REST key from files at start.
+
+        Writes ./.secrets files (0600) and the HOLYARRS_OWNER_* /
+        HOLYARRS_API_KEY_* env vars, restarts HolyArrs, and waits for
+        the owner to appear. Returns True when the owner exists
+        afterwards; the caller falls back to POST /auth/setup on False.
+        The REST key is generated here, so step 9 needs no extraction.
+        """
+        api_key = "hak_" + secrets.token_urlsafe(32)
+        if DRY_RUN:
+            print("    [dry-run] would write .secrets/holyarrs_owner + "
+                  ".secrets/holyarrs_api_key, set HOLYARRS_OWNER_* / "
+                  "HOLYARRS_API_KEY_* in .env, restart holyarrs, and "
+                  "wait for the owner to appear")
+            updates["HOLYARRS_API_KEY"] = api_key
+            return True
+        try:
+            write_secret_file(".secrets/holyarrs_owner", password)
+            write_secret_file(".secrets/holyarrs_api_key", api_key)
+        except OSError as e:
+            note(f"could not write .secrets files ({e}) — falling back "
+                 "to the setup API")
+            return False
+        updates.update({
+            "HOLYARRS_OWNER_NAME": name,
+            "HOLYARRS_OWNER_PASSWORD_FILE": "/run/secrets/holyarrs_owner",
+            "HOLYARRS_API_KEY_FILE": "/run/secrets/holyarrs_api_key",
+            "HOLYARRS_API_KEY_SCOPES": "read,write",
+            "HOLYARRS_API_KEY": api_key,
+        })
+        # The env vars only take effect on (re)start and compose reads
+        # .env then, so persist now; the final save re-writes it all.
+        write_env(ENV_PATH, updates)
+        try:
+            subprocess.run(["docker", "compose", "restart", "holyarrs"],
+                           check=True, capture_output=True, timeout=120)
+            note("HolyArrs restarted for headless bootstrap")
+        except Exception:
+            note("restart HolyArrs now (docker compose restart "
+                 "holyarrs) — waiting for the owner to appear")
+        for _ in range(30):
+            time.sleep(3)
+            _, st, _ = http("GET", holy + "/auth/state")
+            if isinstance(st, dict) and (st.get("setupComplete") or
+                                         st.get("hasOwner") or
+                                         st.get("initialized")):
+                return True
+        note("owner did not appear after restart — falling back to "
+             "the setup API (the HolyArrs log names any refused "
+             "variable, never its value)")
+        return False
+
+    bootstrapped = False
     if not setup_done:
-        s, r, _ = http("POST", holy + "/auth/setup",
-                       {"name": owner_name, "password": owner_pw})
-        if s in (200, 201, 204):
-            ok("Owner account created")
+        bootstrapped = headless_bootstrap(owner_name, owner_pw)
+        if bootstrapped:
+            ok("Owner account created (headless bootstrap)")
         else:
-            manual(f"create the owner account in the HolyArrs UI "
-                   f"(setup returned {s}: {r})")
+            s, r, _ = http("POST", holy + "/auth/setup",
+                           {"name": owner_name, "password": owner_pw})
+            if s in (200, 201, 204):
+                ok("Owner account created")
+            else:
+                manual(f"create the owner account in the HolyArrs UI "
+                       f"(setup returned {s}: {r})")
     s, r, hdrs = http("POST", holy + "/auth/login",
                       {"name": owner_name, "password": owner_pw})
     holy_auth = {}
@@ -279,6 +361,15 @@ def main():
                "an owner session were skipped where they failed")
     else:
         ok("Owner session open (transient; password already discarded)")
+        if bootstrapped and not DRY_RUN:
+            # HolyArrs reads the password file only while no owner
+            # exists; the owner exists now, so the file's job is done.
+            try:
+                os.remove(".secrets/holyarrs_owner")
+                note("owner password file removed (HolyArrs no longer "
+                     "reads it)")
+            except OSError:
+                pass
     owner_pw = None  # discard
 
     def holy_call(method, path, body=None):
@@ -482,16 +573,21 @@ def main():
     else:
         manual("create the AI key in HolyArrs > Settings > Keys and "
                "put it in .env as HOLYARRS_MCP_KEY")
-    s, r, _ = holy_call("POST", "/auth/keys",
-                        {"label": "HolyArrs Agent (REST)",
-                         "scopes": ["read", "write"]})
-    api_key = extract_key(r)
-    if api_key:
-        updates["HOLYARRS_API_KEY"] = api_key
-        ok("REST API key minted")
+    if updates.get("HOLYARRS_API_KEY") or env.get("HOLYARRS_API_KEY"):
+        # Headless bootstrap already made this key from file (or a
+        # previous run minted one); re-minting would orphan the old.
+        ok("REST API key already minted (headless bootstrap)")
     else:
-        manual("create a read+write API key in HolyArrs > Settings > "
-               "API and put it in .env as HOLYARRS_API_KEY")
+        s, r, _ = holy_call("POST", "/auth/keys",
+                            {"label": "HolyArrs Agent (REST)",
+                             "scopes": ["read", "write"]})
+        api_key = extract_key(r)
+        if api_key:
+            updates["HOLYARRS_API_KEY"] = api_key
+            ok("REST API key minted")
+        else:
+            manual("create a read+write API key in HolyArrs > Settings > "
+                   "API and put it in .env as HOLYARRS_API_KEY")
 
     # -- 10. Preferences ---------------------------------------------------------
     step("10. Preferences")

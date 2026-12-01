@@ -87,6 +87,14 @@ def main():
                "see the HolyArrs/Jellyfin section of .env.example" if not get(key) else "")
     if get("HOLYARRS_METADATA_MODE", "own") == "own":
         report(bool(get("TMDB_READ_TOKEN")), ".env TMDB_READ_TOKEN set (own-keys metadata mode)")
+    if get("HOLYARRS_API_KEY_FILE"):
+        # Headless bootstrap is wired: HolyArrs reconciles this key file
+        # at every start and refuses to start if the key was deleted
+        # inside HolyArrs while the file still holds it.
+        report(os.path.isfile(".secrets/holyarrs_api_key"),
+               ".secrets/holyarrs_api_key present (headless bootstrap)",
+               "" if os.path.isfile(".secrets/holyarrs_api_key") else
+               "HOLYARRS_API_KEY_FILE is set but the host file is missing — HolyArrs will refuse to start")
 
     # 2. Media tree -----------------------------------------------------------
     media_root = get("MEDIA_HOST_ROOT", "./media-data")
