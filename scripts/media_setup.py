@@ -42,14 +42,21 @@ Degraded behaviour: a step that fails prints the equivalent manual
 action and continues where it is safe to do so. Nothing is claimed as
 configured that the service did not accept.
 
-STATUS: DRAFT — UNVALIDATED (2026-11-16). Written against the HolyArrs
-1.1.4 OpenAPI document (every path and field name above was checked
-against it), the Jellyfin Startup API, and the NZBGet JSON-RPC API.
-It has not yet run against live services. Known soft spots, in order:
-  * HolyArrs library-folder `kind` strings and downloader `kind`
-    strings (guessed: movie/tv/music, nzbget/qbittorrent).
+STATUS: DRAFT — UNVALIDATED (2026-11-16; re-verified offline
+2026-11-30). Written against the HolyArrs 1.1.4 OpenAPI document, then
+re-diffed against the 1.3.x OpenAPI and source when the stack pin moved
+to 1.3.13: every wizard endpoint still exists, no request field was
+removed or made newly required, and the `kind` strings are now proven
+from source (library folders: movie/show/music — "show", not "tv";
+downloaders: nzbget/qbittorrent; media servers: jellyfin). Still not
+run against live services. Known soft spots, in order:
   * The response shape of /auth/ai-connect and /auth/keys (the minted
     key is extracted defensively from several plausible field names).
+  * Key `scopes`: the OpenAPI schema documents only all/control, while
+    HolyArrs' dev docs list read/write/mcp among key scopes. This
+    wizard follows the dev docs; degrade-to-manual covers rejection.
+  * `mcp_groups` on POST /auth/keys: accepted per the dev docs, absent
+    from the OpenAPI schema. Sent with a retry-without fallback.
   * Whether login returns a cookie or a bearer token (both handled).
   * NZBGet's config-write call (`saveconfig`).
 First live run: expect to fix these in place; media-check is the judge.
@@ -279,9 +286,10 @@ def main():
 
     # -- 3. HolyArrs library folders ----------------------------------------
     step("3. HolyArrs library folders")
-    # kind strings are the top item to verify on the first live run.
+    # kind strings verified against HolyArrs 1.3.x source: the folder
+    # kind must be movie, show or music ("show", not "tv").
     for sub, kind, label in (("movies", "movie", "Movies"),
-                             ("tv", "tv", "Shows"),
+                             ("tv", "show", "Shows"),
                              ("music", "music", "Music")):
         s, r, _ = holy_call("POST", "/library-folders",
                             {"path": f"/data/media/{sub}", "kind": kind,
@@ -446,16 +454,33 @@ def main():
     step("9. Minting the agent's scoped keys")
     s, r, _ = holy_call("POST", "/auth/ai-connect", {})
     mcp_key = extract_key(r)
+    groups_set = False
     if not mcp_key:
+        # Least privilege: the agent's tools need only See + Add. The
+        # HolyArrs dev docs say POST /auth/keys accepts mcp_groups for
+        # an mcp key even though the OpenAPI schema does not list it;
+        # retry without it if the server refuses unknown fields.
         s, r, _ = holy_call("POST", "/auth/keys",
                             {"label": "HolyArrs Agent (MCP)",
-                             "scopes": ["mcp"]})
+                             "scopes": ["mcp"],
+                             "mcp_groups": ["see", "add"]})
         mcp_key = extract_key(r)
+        groups_set = bool(mcp_key)
+        if not mcp_key:
+            s, r, _ = holy_call("POST", "/auth/keys",
+                                {"label": "HolyArrs Agent (MCP)",
+                                 "scopes": ["mcp"]})
+            mcp_key = extract_key(r)
     if mcp_key:
         updates["HOLYARRS_MCP_KEY"] = mcp_key
         ok("AI (MCP) key minted")
+        if not groups_set:
+            TODO.append("tighten the AI key's permission groups to "
+                        "'See library and activity' + 'Add and request' "
+                        "in HolyArrs > Settings > Keys (new keys also "
+                        "start with Control + Settings)")
     else:
-        manual("create the AI key in HolyArrs > Settings > AI apps and "
+        manual("create the AI key in HolyArrs > Settings > Keys and "
                "put it in .env as HOLYARRS_MCP_KEY")
     s, r, _ = holy_call("POST", "/auth/keys",
                         {"label": "HolyArrs Agent (REST)",
