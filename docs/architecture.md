@@ -67,6 +67,25 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
   soft spots (key-response shapes, NZBGet `saveconfig`).
 - **Dockerfile**: adds `ffmpeg`, `jq`, and pinned `yt-dlp` for trailer
   materialization.
+- **HolyArrs bridge plugin** (`plugin/`, branch
+  `feature/holyarrs-plugin-bridge`, 2026-11-30): a stdlib-only Go plugin
+  for HolyArrs' plugin system. It subscribes to HolyArrs events via the
+  stdin JSON-line feed (`access.events`: library.import, download.done,
+  download.failed, download.rejected, request.available,
+  library.needs_decision, system.disk_low), dedupes by history id, and
+  forwards them to the agent API with per-event prompts; it also declares
+  the Fresh Trailers home widget (PUT Card) from the trailer manifest in
+  the owner-approved workspace folder. Staged by the `plugin-install`
+  Compose profile into HolyArrs' developer folder
+  (`/config/plugins/_dev/holyarr-agent/`). The plugin is an accelerator:
+  the 15-minute watcher (renamed "Play-when-ready watcher") remains the
+  safety net and owns completion notifications via a `notified_at` stamp
+  so the two paths never double-ping. Discovery note: API key scopes are
+  HolyArrs' coarse set (`read,write` for the agent); the fine-grained
+  names are plugin permissions only. `media_check.py` guards both the
+  scope set and version drift against the compose pin
+  (`docs/upgrade.md`). Also fixed: `package.json` never registered
+  `pi/extensions/media.ts`, so its tools were not loaded.
 - **Not yet live-validated**: this fork has been syntax- and
   structure-checked only; the full instantiation path (README steps 1–8)
   awaits a run on the target host with real backends and keys.
