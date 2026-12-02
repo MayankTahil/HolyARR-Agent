@@ -1,0 +1,57 @@
+{
+  "id": "holyarr-agent",
+  "name": "HolyArrs Agent",
+  "version": "0.1.0",
+  "author": "HolyARR-Agent",
+  "description": "Conversational AI concierge for HolyArrs + Jellyfin. Ask it about your media. It remembers your taste, handles downloads and curates a nightly trailer shelf.",
+  "long_description": "HolyArrs Agent is a natural-language interface to this HolyArrs installation. It runs as a companion stack and connects back through this plugin to receive real-time events (download completed, file imported) and serve a Fresh Trailers home widget. Set Agent API URL to the agent container's address on your Docker network (default http://agent:8787) and paste the AGENT_API_TOKEN from your .env file.",
+  "how_it_works": [
+    "Install the agent stack (see the HolyARR-Agent README).",
+    "Install this plugin and enter the Agent API URL and token from your .env.",
+    "Allow the agent hostname as a custom network host in the plugin's Network settings (name:port, e.g. agent:8787).",
+    "Approve the workspace folder so the plugin can read the trailer manifest.",
+    "The agent now receives HolyArrs events instantly and shows a Fresh Trailers widget on your home page."
+  ],
+  "category": "Assistant",
+  "licence": "PolyForm-Noncommercial-1.0.0",
+  "repo": "https://github.com/MayankTahil/HolyARR-Agent",
+  "support_url": "https://github.com/MayankTahil/HolyARR-Agent/issues",
+  "icon_file": "icon.svg",
+  "access": {
+    "hosts": [],
+    "folders": [
+      {
+        "name": "workspace",
+        "mode": "read",
+        "why": "Read the trailer manifest from the agent workspace",
+        "required": false
+      }
+    ],
+    "actions": ["pages.home-widget"],
+    "events": [
+      "library.import",
+      "download.done",
+      "download.failed",
+      "download.rejected",
+      "request.available",
+      "library.needs_decision",
+      "system.disk_low"
+    ]
+  },
+  "settings": [
+    {
+      "key": "agent_url",
+      "label": "Agent API URL",
+      "type": "text",
+      "default": "http://agent:8787",
+      "help": "Internal address of the agent container. Add this hostname as a custom network host below."
+    },
+    {
+      "key": "agent_token",
+      "label": "Agent API token",
+      "type": "secret",
+      "help": "AGENT_API_TOKEN from your .env file."
+    }
+  ],
+  "min_app_version": "1.3.13"
+}

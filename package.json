@@ -9,7 +9,8 @@
       "./pi/extensions/memory.ts",
       "./pi/extensions/services.ts",
       "./pi/extensions/specialists.ts",
-      "./pi/extensions/provider-connections.ts"
+      "./pi/extensions/provider-connections.ts",
+      "./pi/extensions/media.ts"
     ],
     "skills": [
       "./pi/skills"

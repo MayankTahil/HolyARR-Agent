@@ -10,8 +10,8 @@
 - Never commit provisioned sandbox volumes, database files, session/trace exports,
   private deployment overrides, checkpoints or workspace contents. Commit reusable
   source, synthetic test fixtures and configuration examples with placeholders.
-- Preserve upstream provenance in upstream.json; record adaptations in docs/architecture.md.
+- Record adaptations in docs/architecture.md. References to the owner's private predecessor repositories were removed 2026-11-30 when this repository went public; do not reintroduce them.
 - Run Python tests, TypeScript checks, and Compose validation for relevant changes.
 - Test real integrations before describing them as live validated.
 - Dreaming must retain source attribution, bounded inputs, receipts and reversible pruning.
-- License selection remains pending. Keep the repository private; do not add an open-source license.
+- Licensed under PolyForm Noncommercial 1.0.0 (see LICENSE; decided by the owner 2026-11-30). The repository is public (owner decision 2026-11-30) — nothing secret or personal may ever be committed; do not change the license or visibility without the owner's explicit instruction.

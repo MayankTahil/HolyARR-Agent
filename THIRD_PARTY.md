@@ -1,9 +1,8 @@
-# Third-party components and source provenance
+# Third-party components
 
-Integration files were extracted from the owner's private
-[pi-os-admin](https://github.com/MayankTahil/pi-os-admin), pinned by `upstream.json`.
-License selection for this integration remains pending. No open-source license
-is granted by this repository. Preserve publisher notices if distributing packages.
+This repository is licensed under PolyForm Noncommercial 1.0.0 (see LICENSE).
+It builds on the third-party components below. Preserve publisher notices if
+distributing packages.
 
 - [Original Pi](https://github.com/earendil-works/pi)
 - [Pi Herdsman](https://github.com/boadij/pi-herdsman)
@@ -25,11 +24,5 @@ and [custom-provider configuration](https://learn.chatgpt.com/docs/config-file/c
 Dependencies and models are downloaded from their publishers at build/first use.
 Package locks, the Python lock, image pins and embedding revision identify versions.
 No model weights, original runtime data or private credentials are committed.
-
-The historical native client import is now maintained in separate private
-[MayankTahil/agent-voice](https://github.com/MayankTahil/agent-voice). Original source
-revision/hashes remain in upstream.json. Client dependency notices and license
-texts live in that repository’s THIRD_PARTY_NOTICES.md and packaging/licenses.
-No model weights, user data or installed runtimes are included.
 
 Gemini CLI integration uses the official [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli), Apache-2.0, pinned to 0.64.0 in the package lock. Its package retains publisher notices.

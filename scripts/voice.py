@@ -9,13 +9,13 @@ import sys
 
 def main():
     parser=argparse.ArgumentParser(description='Launch the separate agent-voice client.')
-    parser.add_argument('--client-repo',type=Path,default=None,help='Local MayankTahil/agent-voice checkout')
+    parser.add_argument('--client-repo',type=Path,default=None,help='Local companion voice-client checkout')
     args,remaining=parser.parse_known_args()
     root=Path(__file__).resolve().parents[1]
     client=args.client_repo or Path(os.environ.get('AGENT_VOICE_REPO',str(root.parent/'agent-voice')))
     entry=client.resolve()/'scripts/connect.py'
     if not entry.is_file():
-        parser.error('Clone private MayankTahil/agent-voice and pass --client-repo /path/to/agent-voice (or set AGENT_VOICE_REPO). See docs/install.md.')
+        parser.error('Clone the companion voice client and pass --client-repo /path/to/agent-voice (or set AGENT_VOICE_REPO). See docs/install.md.')
     subprocess.run([sys.executable,str(entry),'--repo',str(root),*remaining],check=True)
 
 

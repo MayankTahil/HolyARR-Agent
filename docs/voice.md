@@ -1,9 +1,7 @@
 # Agent Voice (separate client repository)
 
-The maintained Mac app and full voice UX documentation are now in private
-[MayankTahil/agent-voice](https://github.com/MayankTahil/agent-voice), on main.
-See its [installation](https://github.com/MayankTahil/agent-voice/blob/main/docs/install.md)
-and [voice guide](https://github.com/MayankTahil/agent-voice/blob/main/docs/voice.md).
+The maintained Mac app and full voice UX documentation live in a separate
+client project; see its own installation and voice guides.
 
 This backend retains the client API and a compatibility launcher:
 `./agent voice --client-repo /path/to/agent-voice`. The launcher uses an explicitly

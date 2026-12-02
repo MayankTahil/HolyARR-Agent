@@ -58,7 +58,7 @@ The file defines the command and dynamic completion; it does not edit dotfiles.
 To keep it in new shells, source its absolute path from your `.zshrc`. Discovery
 and completion perform read-only Docker metadata calls, not model calls.
 Run on the Docker host; remote use requires SSH. These commands attach existing
-installations. The separate Claude-compatible `interrogation` skill in `pi-os-docs`
+installations. The owner's separate Claude-compatible `interrogation` skill
 also supplies `/interrogation sandbox [NAME]` for a fresh isolated installation.
 A new conversation on an existing agent still shares its memory and workspace.
 

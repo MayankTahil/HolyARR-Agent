@@ -85,16 +85,23 @@ owner's Pick rules.)
      enough free space to unpack", files missing.
   2. Classify before acting. Transient client trouble (client unreachable,
      paused) → `health` names it; that is an owner fix, reported precisely.
-     A *bad release* (repair/password/fake) → HolyArrs has already recorded
-     a turned-down verdict on that release, so a fresh search will not pick
-     it again: trigger one (a new ask, or the title's search) and let the
-     next-best release download. **One** automatic re-search per title per
-     incident; a second failure of the same title is escalated to the
-     owner with both reasons, not retried in a loop. Since HolyArrs 1.3,
-     HolyArrs itself retries failed imports and reuses already-found
-     search results after a failed download — check the attempts view
-     first, and count HolyArrs' own retry as the one re-search already
-     spent. Never double-handle a failure HolyArrs is already retrying.
+     A *bad release* (repair/password/fake) → reject it through HolyArrs'
+     own decision surfaces so the turned-down verdict is recorded and the
+     next-best release is picked:
+     - Stuck at import → `holyarrs_needs_decision` lists the slot (with
+       `why`/`reason`); decide with `holyarrs_decide` action `turn_down`
+       (HolyArrs then searches for the next-best release on its own).
+       `search` queues a fresh search now (for `ran_out` slots); `import`
+       imports the review file when one is listed; `stop` stops looking.
+     - Failed before import → `holyarrs_download_remove` with
+       `turn_down=true` and `search_again=true`.
+     **One** automatic re-search per title per incident; a second failure
+     of the same title is escalated to the owner with both reasons, not
+     retried in a loop. Since HolyArrs 1.3, HolyArrs itself retries failed
+     imports and reuses already-found search results after a failed
+     download — check the attempts view first, and count HolyArrs' own
+     retry as the one re-search already spent. Never double-handle a
+     failure HolyArrs is already retrying.
   3. Disk-space reasons are reported with the numbers from
      `/api/v1/health/disks`; deleting things is out of your scope.
   4. Your blind spot, stated honestly when it matters: you see HolyArrs'

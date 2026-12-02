@@ -97,7 +97,7 @@ services:
       timeout: 5s
       retries: 5
   holyarrs:
-    image: holyarrs/holyarrs:1.3.13
+    image: holyarrs/holyarrs:1.3.13   # see docs/upgrade.md before bumping
     restart: unless-stopped
     environment:
       TZ: ${MEDIA_TIMEZONE:-America/Los_Angeles}
@@ -121,7 +121,42 @@ services:
       - holyarrs-config:/config
       - ${MEDIA_HOST_ROOT:-./media-data}:/data/media
       - ./.secrets:/run/secrets:ro
+      # Read-only view of the agent workspace so the bridge plugin can read
+      # the trailer manifest (owner approves it as a plugin folder).
+      - ${WORK_DIR:-./work}:/workspace:ro
     networks: [backend]
+  # Stages the Go bridge plugin into HolyArrs' developer folder. Run once
+  # (and after plugin changes): docker compose --profile install-plugin
+  # run --rm plugin-install. Then enable developer mode in HolyArrs and
+  # install "HolyArrs Agent" from the developer folder.
+  plugin-install:
+    image: media-agent:local
+    build:
+      context: .
+      target: plugin-build
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        ARCH=$$(uname -m)
+        case "$$ARCH" in
+          x86_64)  BIN=/out/holyarr-agent-plugin-amd64 ;;
+          aarch64) BIN=/out/holyarr-agent-plugin-arm64 ;;
+          armv7l)  BIN=/out/holyarr-agent-plugin-armv7 ;;
+          *)       echo "unsupported arch: $$ARCH"; exit 1 ;;
+        esac
+        DEST=/config/plugins/_dev/holyarr-agent
+        mkdir -p "$$DEST"
+        cp "$$BIN" "$$DEST/plugin"
+        chmod +x "$$DEST/plugin"
+        cp /plugin/holyarrs-plugin.json "$$DEST/"
+        cp /plugin/icon.svg "$$DEST/" 2>/dev/null || true
+        echo "Plugin staged at $$DEST — enable developer mode in HolyArrs and install it from the developer folder."
+    volumes:
+      - holyarrs-config:/config
+    networks: [backend]
+    restart: "no"
+    profiles: ["install-plugin"]
   jellyfin:
     image: jellyfin/jellyfin:10.10
     restart: unless-stopped

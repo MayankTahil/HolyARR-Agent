@@ -2,8 +2,8 @@
 
 ## Media fork adaptations (this repository)
 
-Forked from MayankTahil/agent @ 58ef77a (2026-10-19) to build a single-purpose
-media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
+Built (from 2026-10-19) as a single-purpose media agent fronting
+HolyArrs + Jellyfin. Adaptations, each deliberate:
 
 - **One Compose project** now includes `holyarrs` (pinned 1.3.13,
   re-baselined from 1.1.4 on 2026-11-30; `HOLYARRS_FLAGS=ai_apps`,
@@ -67,16 +67,31 @@ media agent fronting HolyArrs + Jellyfin. Adaptations, each deliberate:
   soft spots (key-response shapes, NZBGet `saveconfig`).
 - **Dockerfile**: adds `ffmpeg`, `jq`, and pinned `yt-dlp` for trailer
   materialization.
+- **HolyArrs bridge plugin** (`plugin/`, branch
+  `feature/holyarrs-plugin-bridge`, 2026-11-30): a stdlib-only Go plugin
+  for HolyArrs' plugin system. It subscribes to HolyArrs events via the
+  stdin JSON-line feed (`access.events`: library.import, download.done,
+  download.failed, download.rejected, request.available,
+  library.needs_decision, system.disk_low), dedupes by history id, and
+  forwards them to the agent API with per-event prompts; it also declares
+  the Fresh Trailers home widget (PUT Card) from the trailer manifest in
+  the owner-approved workspace folder. Staged by the `plugin-install`
+  Compose profile into HolyArrs' developer folder
+  (`/config/plugins/_dev/holyarr-agent/`). The plugin is an accelerator:
+  the 15-minute watcher (renamed "Play-when-ready watcher") remains the
+  safety net and owns completion notifications via a `notified_at` stamp
+  so the two paths never double-ping. Discovery note: API key scopes are
+  HolyArrs' coarse set (`read,write` for the agent); the fine-grained
+  names are plugin permissions only. `media_check.py` guards both the
+  scope set and version drift against the compose pin
+  (`docs/upgrade.md`). Also fixed: `package.json` never registered
+  `pi/extensions/media.ts`, so its tools were not loaded.
 - **Not yet live-validated**: this fork has been syntax- and
   structure-checked only; the full instantiation path (README steps 1–8)
   awaits a run on the target host with real backends and keys.
 
-Current local app source is maintained separately in private MayankTahil/agent-voice;
-client path references in older adaptation records below describe the historical
-monorepo. See repository-consolidation.md for the split and API boundary.
-
-This is a single-owner extraction from `pi-os-admin` commit
-`ae01979e784cb506400ab39ecd260ccb3da531e0`, not a new agent framework layered over it.
+This is a single-owner agent stack built directly on the Pi CLI, not a new
+agent framework layered over an existing one.
 The Pi CLI is invoked directly for terminal and HTTP turns. No Surface controller,
 scoped Unix broker, worker ACL shim, Kubernetes app plane or guest invitation
 service is carried over. See [ADR 0001](decisions/0001-single-agent-compose.md).
@@ -301,14 +316,15 @@ onboarding change.
 
 # Architecture
 
-The current Mac companion uses the monochrome capsule styling from `pi-os-voice`
-for its playback-only Speaking window and app-error notifications.
+The current Mac companion uses the monochrome capsule styling from an
+earlier voice prototype for its playback-only Speaking window and app-error
+notifications.
 It retains the standalone agent API connector and named Wispr input pairings.
 Local installation now targets the fresh Bilbo backend on port 8789; see
 [the voice guide](voice.md) for deployment and validation details.
 
-This is a single-owner extraction from `pi-os-admin` commit
-`ae01979e784cb506400ab39ecd260ccb3da531e0`, not a new agent framework layered over it.
+This is a single-owner agent stack built directly on the Pi CLI, not a new
+agent framework layered over an existing one.
 The Pi CLI is invoked directly for terminal and HTTP turns. No Surface controller,
 scoped Unix broker, worker ACL shim, Kubernetes app plane or guest invitation
 service is carried over. See [ADR 0001](decisions/0001-single-agent-compose.md).
@@ -433,10 +449,9 @@ semantics](scheduling.md).
 
 ## Native speech frontend
 
-`clients/macos` adapts the existing private Agent OS Voice SwiftUI app, native
+`clients/macos` adapts an existing SwiftUI voice app, native
 Apple transcription (now inactive), global shortcuts, AVAudioEngine queue and pinned MLX
-runtime. Original source revision/hashes are recorded under `voice_client` in
-`upstream.json`. Its owner-gateway router, local conversational LLM, Surface
+runtime. Its owner-gateway router, local conversational LLM, Surface
 organization and job polling have been replaced by a direct authenticated
 `/v1/chat` connector. The Compose topology is unchanged.
 All human messages reach the same persistent Pi session. The complete response
@@ -468,7 +483,7 @@ built-in speakers.
 
 The active app delegate now uses `WisprPromptController` in place of the inherited
 microphone capture controller. The proven local Flow Pane Test state machine and
-key chooser are adapted with provenance in `upstream.json`. Carbon observes only
+key chooser are adapted from an earlier prototype. Carbon observes only
 registered launch chords and suppresses held-key repeat. The first release starts
 Flow after focus settles; a second press requests stop, and rapid stops serialize
 behind start delivery. A single focused paste completes the input. URL delivery

@@ -1,9 +1,8 @@
 # Validation and limits
 
-The Mac client and its tests now live in separate private MayankTahil/agent-voice.
+The Mac client and its tests now live in a separate client project.
 Client paths/counts in dated evidence below describe the former monorepo. Run
 backend checks here and the client standalone/AGENT_BACKEND_SOURCE suites there.
-See repository-consolidation.md for the split.
 
 Milestone 2 at `1d6bd9a4157e77f269acff7b5e8f05ffd94e3d6d` passed 102 Python tests,
 17 compiled guard tests, pinned TypeScript, real Pi protocol fixtures, shell syntax
@@ -218,7 +217,7 @@ Private receipts are `private/interrogation-live-check.json` and
 A real zsh terminal completed the running `agent-lab` name with Tab, including
 after `--prepare`, and its numbered picker selected that project successfully.
 The completion source is enabled in the local host's `.zshrc`; the Claude skill
-is installed in the checkout and maintained canonically in `pi-os-docs`.
+is installed in the checkout and maintained canonically by the owner.
 Skill structure and documentation links were checked. Fresh model-backed sandbox
 provisioning through the skill and Claude's slash-command execution remain separate
 acceptance checks; the lifecycle fixture does not qualify those workflows.
