@@ -86,9 +86,38 @@ HolyArrs + Jellyfin. Adaptations, each deliberate:
   scope set and version drift against the compose pin
   (`docs/upgrade.md`). Also fixed: `package.json` never registered
   `pi/extensions/media.ts`, so its tools were not loaded.
+- **Fork-only MCP surfaces: `trailers` and `needs_decision`/`decide`**
+  (fork builds; stock HolyArrs 1.3.13 lacks them — no behavior change on
+  stock): the agent prefers these MCP surfaces when present and falls back
+  to today's paths when absent. Detection is one shared stdlib helper
+  (`scripts/holyarrs_mcp.py`): JSON-RPC `initialize` + `tools/list` over
+  `/api/v1/mcp` with the AI key, presence by tool name, cached per
+  process; a failed probe means "absent", never an error to the owner.
+  `fetch_trailer.py` gains a `--batch` mode (single-title mode unchanged):
+  one batched `trailers` call per 40 `{kind, tmdb_id}` titles, signed
+  `mp4_url` downloads into the Fresh Trailers library with today's naming
+  and manifest mapping (trailer → TMDB id); a title without `mp4_url`, a
+  per-item error, or a failed download takes the yt-dlp path for that
+  title only, and a stock build takes yt-dlp for the whole batch.
+  `holyarrs_needs_decision`/`holyarrs_decide` (REST) stay as the fallback;
+  on the MCP surface `search`/`turn_down`/`import` execute immediately
+  (key needs the `control` MCP group) under the same
+  one-re-search-per-title-per-incident rule, and `stop` is a two-call
+  confirm (summary + slot/action-bound `confirm_token`, owner OK between
+  calls) — matching the existing confirmation policy, which is otherwise
+  unchanged. The setup wizard now mints the MCP key with
+  `mcp_groups: ["see", "add", "control"]` (control is what lets the agent
+  run searches/imports via MCP `decide`; the owner can narrow the key in
+  HolyArrs afterwards), falling back to `["see", "add"]` then no groups
+  when the server rejects, in the existing degrade style. `media_check.py`
+  reports the three surfaces' availability as informational present/absent
+  lines after the existing tools/list assertion; absence never fails.
 - **Not yet live-validated**: this fork has been syntax- and
   structure-checked only; the full instantiation path (README steps 1–8)
-  awaits a run on the target host with real backends and keys.
+  awaits a run on the target host with real backends and keys. The
+  fork-MCP surfaces above are additionally untestable against stock
+  1.3.13 by construction — they are exercised only where the fork build
+  is installed.
 
 This is a single-owner agent stack built directly on the Pi CLI, not a new
 agent framework layered over an existing one.

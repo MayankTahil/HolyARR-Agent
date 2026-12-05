@@ -219,6 +219,35 @@ def extract_key(resp):
     return None
 
 
+def mint_mcp_key(holy_call):
+    """Mint the agent's AI (MCP) key. Returns (key, groups_set).
+
+    mcp_groups preference: see + add + control. `control` is what lets
+    the agent run searches/imports through the MCP `decide` surface on
+    fork builds; the tradeoff is a wider key — the owner can narrow the
+    key in HolyArrs > Settings > Keys afterwards. Stock HolyArrs 1.3.13
+    has no MCP decide surface, so control is unused there. If the server
+    refuses a group list (unknown field or unknown group), retry narrower
+    in the same degrade style as the rest of this wizard: control first
+    dropped, then mcp_groups itself.
+    """
+    s, r, _ = holy_call("POST", "/auth/ai-connect", {})
+    key = extract_key(r) if s in (200, 201) else None
+    if key:
+        return key, False
+    for groups in (["see", "add", "control"], ["see", "add"], None):
+        body = {"label": "HolyArrs Agent (MCP)", "scopes": ["mcp"]}
+        if groups is not None:
+            body["mcp_groups"] = groups
+        s, r, _ = holy_call("POST", "/auth/keys", body)
+        # A non-2xx body may carry an error string that extract_key would
+        # mistake for a key, so the status gates the extraction.
+        key = extract_key(r) if s in (200, 201) else None
+        if key:
+            return key, groups is not None
+    return None, False
+
+
 # --------------------------------------------------------------------------
 
 def main():
@@ -548,33 +577,15 @@ def main():
 
     # -- 9. The agent's own keys ------------------------------------------------
     step("9. Minting the agent's scoped keys")
-    s, r, _ = holy_call("POST", "/auth/ai-connect", {})
-    mcp_key = extract_key(r)
-    groups_set = False
-    if not mcp_key:
-        # Least privilege: the agent's tools need only See + Add. The
-        # HolyArrs dev docs say POST /auth/keys accepts mcp_groups for
-        # an mcp key even though the OpenAPI schema does not list it;
-        # retry without it if the server refuses unknown fields.
-        s, r, _ = holy_call("POST", "/auth/keys",
-                            {"label": "HolyArrs Agent (MCP)",
-                             "scopes": ["mcp"],
-                             "mcp_groups": ["see", "add"]})
-        mcp_key = extract_key(r)
-        groups_set = bool(mcp_key)
-        if not mcp_key:
-            s, r, _ = holy_call("POST", "/auth/keys",
-                                {"label": "HolyArrs Agent (MCP)",
-                                 "scopes": ["mcp"]})
-            mcp_key = extract_key(r)
+    mcp_key, groups_set = mint_mcp_key(holy_call)
     if mcp_key:
         updates["HOLYARRS_MCP_KEY"] = mcp_key
         ok("AI (MCP) key minted")
         if not groups_set:
             TODO.append("tighten the AI key's permission groups to "
                         "'See library and activity' + 'Add and request' "
-                        "in HolyArrs > Settings > Keys (new keys also "
-                        "start with Control + Settings)")
+                        "+ 'Control' in HolyArrs > Settings > Keys (new "
+                        "keys also start with Control + Settings)")
     else:
         manual("create the AI key in HolyArrs > Settings > Keys and "
                "put it in .env as HOLYARRS_MCP_KEY")

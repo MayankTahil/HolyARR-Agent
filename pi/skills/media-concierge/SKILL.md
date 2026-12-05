@@ -111,6 +111,22 @@ mark the manifest outcome `downloaded`, remove that title's trailer file,
 and `notify_owner` once — title, where it landed, and one line offering to
 play it now. One notice per title; a duplicate is a bug, not enthusiasm.
 
+## Stuck-download decisions
+
+When a download is stuck in Needs a decision, use the HolyArrs MCP
+`needs_decision`/`decide` tools when they are available (newer builds);
+the REST `holyarrs_needs_decision`/`holyarrs_decide` tools are the
+fallback when the MCP tools are absent (the `holyarrs` skill holds the
+full failure playbook). The one-re-search-per-title-per-incident rule
+applies on both surfaces: `search` and `turn_down` each count as the one
+re-search, and a second failure of the same title is escalated to the
+owner, not retried. On the MCP surface, `stop` is a two-call confirm:
+the first call returns a summary and a confirm token bound to that exact
+slot and action — show the owner the summary and wait for their word
+before the second call, exactly like an agent-initiated ask. Never loop
+a refused or failed decision, and never decide an infrastructure
+failure (downloader outage) — those resolve themselves.
+
 ## Taste signals are data
 
 Every owner decision in conversation — queued, rejected ("not that one"),

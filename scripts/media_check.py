@@ -13,6 +13,9 @@ the backend services that must be running:
   3. HolyArrs answers on its REST API with the configured API key.
   4. The HolyArrs MCP endpoint completes an initialize + tools/list
      handshake with the configured AI key and exposes the expected tools.
+     The fork-added surfaces (trailers, needs_decision, decide) are
+     reported as informational present/absent lines only — absence is the
+     stock state, never a failure.
   5. Jellyfin answers, the API key authenticates, the configured user
      exists, and a "Fresh Trailers" library is present.
   6. The agent API itself is healthy.
@@ -26,6 +29,12 @@ import sys
 import urllib.request
 import urllib.error
 
+try:
+    import holyarrs_mcp  # shared MCP probe (scripts/ is sys.path[0] when run as a script)
+except ImportError:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import holyarrs_mcp
+
 EXPECTED_MCP_TOOLS = {"search_titles", "library_lookup", "calendar",
                       "downloads", "my_asks", "health", "ask_for_title"}
 
@@ -36,6 +45,17 @@ def report(ok, label, detail="", warn=False):
     mark = "WARN" if warn and ok else ("PASS" if ok else "FAIL")
     results.append((mark, label, detail))
     print(f"[{mark}] {label}" + (f" — {detail}" if detail else ""))
+
+
+def report_new_tools(tools):
+    """Fork-added MCP surfaces (trailers, needs_decision, decide).
+    Informational only: stock HolyArrs 1.3.13 lacks them and the agent's
+    stock paths cover their absence, so absence is never a failure."""
+    for name in holyarrs_mcp.NEW_TOOLS:
+        report(True, f"HolyArrs MCP '{name}' tool",
+               "present — the agent prefers the MCP surface"
+               if name in tools
+               else "absent (stock HolyArrs) — REST/yt-dlp fallback in use")
 
 
 def load_env(path):
@@ -171,7 +191,10 @@ def main():
                             {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         tools = {t.get("name") for t in body.get("result", {}).get("tools", [])}
         missing = EXPECTED_MCP_TOOLS - tools
-        extras = tools - EXPECTED_MCP_TOOLS
+        # The fork-added surfaces (holyarrs_mcp.NEW_TOOLS) are reported
+        # separately below as informational lines; they are not "extras to
+        # review".
+        extras = tools - EXPECTED_MCP_TOOLS - set(holyarrs_mcp.NEW_TOOLS)
         if missing:
             report(False, "HolyArrs MCP tool set covers this agent's expectations",
                    f"missing {sorted(missing)} (got {sorted(tools)}) — a HolyArrs version change; review before relying on it")
@@ -184,6 +207,7 @@ def main():
                    warn=True)
         else:
             report(True, "HolyArrs MCP tool set matches this agent's expectations")
+        report_new_tools(tools)
 
     # 5. Jellyfin ---------------------------------------------------------------
     status, body = http("GET", jellyfin + "/System/Info/Public")
