@@ -102,7 +102,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.registerTool(defineTool({
     name: "holyarrs_needs_decision", label: "HolyArrs Needs a decision (REST)",
-    description: "List HolyArrs slots waiting on Needs a decision — imports that could not finish on their own (why: ran_out, conflict, not_replaced, not_sent, link_refused, taken), each with the reason, the release involved, and whether a review file can be imported. Read this before holyarrs_decide; it is the import-side counterpart of the downloads tool's failure view.",
+    description: "REST fallback: prefer the HolyArrs MCP needs_decision tool when it is available (newer builds); use this tool only when the MCP tool is absent. List HolyArrs slots waiting on Needs a decision — imports that could not finish on their own (why: ran_out, conflict, not_replaced, not_sent, link_refused, taken), each with the reason, the release involved, and whether a review file can be imported. Read this before holyarrs_decide; it is the import-side counterpart of the downloads tool's failure view.",
     parameters: Type.Object({}, { additionalProperties: false }),
     async execute(_id, _params, signal) {
       return textResult(await fetchJson(HOLYARRS(), "/api/v1/needs-decision", holyarrsHeaders(), undefined, signal));
@@ -111,7 +111,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.registerTool(defineTool({
     name: "holyarrs_decide", label: "Submit a HolyArrs download decision",
-    description: "Decide one Needs-a-decision slot. turn_down rejects the current release (bad release: unpack failure, corrupt file, wrong content) — HolyArrs then searches for the next-best release on its own; count it as the one re-search per title per incident. search queues a fresh search now (ran_out: nothing found yet). import imports the review file (only when the item lists import_file; replace overwrites an existing copy). stop stops looking for this title. Do not decide infrastructure failures (downloader unreachable, Usenet outage) — those resolve themselves. Check the downloads tool's StateReason first.",
+    description: "REST fallback: prefer the HolyArrs MCP decide tool when it is available (newer builds; there, stop is a two-call confirm — the first call returns a summary plus a confirm token, show the owner the summary and wait for their OK before the second call); use this tool only when the MCP tool is absent. Decide one Needs-a-decision slot. turn_down rejects the current release (bad release: unpack failure, corrupt file, wrong content) — HolyArrs then searches for the next-best release on its own; count it as the one re-search per title per incident. search queues a fresh search now (ran_out: nothing found yet). import imports the review file (only when the item lists import_file; replace overwrites an existing copy). stop stops looking for this title. Do not decide infrastructure failures (downloader unreachable, Usenet outage) — those resolve themselves. Check the downloads tool's StateReason first.",
     parameters: Type.Object({
       slot_id: Type.Number(),
       action: Type.Union([Type.Literal("search"), Type.Literal("turn_down"), Type.Literal("stop"), Type.Literal("import")]),

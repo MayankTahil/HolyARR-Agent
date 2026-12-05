@@ -15,17 +15,44 @@ owner needs to change instead of attempting it.
 ## Your two surfaces
 
 1. **MCP tools** (`mcp__holyarrs__*`): `search_titles`, `library_lookup`,
-   `calendar`, `downloads`, `my_asks`, `health`, `ask_for_title`.
-   Prefer these for conversation: they are scoped to your user, permission-
-   and kid-limit-aware, and logged in HolyArrs History as "By AI".
+   `calendar`, `downloads`, `my_asks`, `health`, `ask_for_title`. On newer
+   (fork) builds three more appear: `trailers`, `needs_decision`, `decide`
+   — see below. Prefer the MCP tools for conversation: they are scoped to
+   your user, permission- and kid-limit-aware, and logged in HolyArrs
+   History as "By AI".
 2. **REST** (`/api/v1`, header `X-Api-Key`, user-scoped `read`/`write` key):
    for what MCP does not cover — Explore rows (`holyarrs_explore`), the full
-   asks list (`holyarrs_asks`), and title detail. Errors are `{"error": "…"}`.
+   asks list (`holyarrs_asks`), title detail, and the Needs-a-decision
+   surfaces when the MCP versions are absent. Errors are `{"error": "…"}`.
 
 The two key types are **not interchangeable**: AI keys work only on
 `/api/v1/mcp`; REST keys are refused there, and vice versa. A 401 almost
 always means the wrong key type or a revoked key — report it as a credential
 problem, never retry in a loop.
+
+## Newer surfaces (feature-detected; stock HolyArrs 1.3.13 lacks them)
+
+Newer (fork) builds add three MCP tools. Presence is by tool name in
+`tools/list`; a failed probe or absent tool means *stock build* — use the
+stock path and never report it as an error to the owner.
+
+- **`trailers`** — batch trailer lookup by `{kind, tmdb_id}` (1–40
+titles), returning per title either a playable link (signed, short-lived
+`mp4_url`; download it immediately) or a per-item error. The nightly
+curator prefers it over yt-dlp; a title without `mp4_url` falls back to
+the yt-dlp path for that title only.
+- **`needs_decision` / `decide`** — the MCP versions of the REST
+  `holyarrs_needs_decision` / `holyarrs_decide` tools; prefer them when
+  present, use the REST tools only when they are absent. `search`,
+  `turn_down` and `import` execute immediately (the key needs the
+  `control` MCP group) and follow the same one-re-search-per-title-per-
+  incident rule as the REST path. `stop` is a **two-call confirm**: the
+  first call returns a summary plus a `confirm_token` (and an approve
+  link); the token binds to that exact slot, action and flags. Show the
+  owner the summary and wait for their OK before the second call — the
+  same policy as an agent-initiated ask (see the confirmation policy in
+  the media-concierge skill). A token used for anything else, or twice,
+  fails; restart at the first call.
 
 ## The ask protocol (the only mutation you own)
 

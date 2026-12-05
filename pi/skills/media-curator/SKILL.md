@@ -42,9 +42,17 @@ judgement at ranking time is the product — the services do the fetching.
    one line per title in the run log — the owner may ask "why this one?".
 4. **Batch**: top 13 scored picks + **3 wildcard slots** (well-reviewed
    titles outside the profile — exploration is deliberate, label them).
-5. **Materialize** each pick with `scripts/fetch_trailer.py` (HolyArrs title
-   ID in, trailer mp4 + poster in the trailer library path out). A failed or
-   teaser-only fetch is skipped and logged; it never fails the batch.
+5. **Materialize** the batch with `scripts/fetch_trailer.py --batch
+   picks.json` — one JSON object per pick: `{kind: movie|show, tmdb_id,
+   title, year}`, plus `holyarrs_id` and `poster_url` when you have them.
+   The script prefers the HolyArrs MCP `trailers` tool when the build has
+   it (one batched call per 40 titles, then signed `mp4_url` downloads
+   into the trailer library with the same naming and manifest mapping);
+   a title with no `mp4_url` takes the yt-dlp path for that title only,
+   and on stock HolyArrs (no `trailers` tool) the whole batch takes the
+   yt-dlp path. A failed or teaser-only fetch is skipped and logged; it
+   never fails the batch. (Single-title mode — `fetch_trailer.py
+   <holyarrs_title_id> <title> <year>` — remains for one-off fetches.)
 6. **Manifest**: append to `/workspace/media/trailer-manifest.json` —
    `{item_name, file, holyarrs_id, tmdb_id, title, year, kind:
    pick|wildcard, added: <date>, outcome: pending}`. The manifest is how
