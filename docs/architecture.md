@@ -86,10 +86,17 @@ HolyArrs + Jellyfin. Adaptations, each deliberate:
   scope set and version drift against the compose pin
   (`docs/upgrade.md`). Also fixed: `package.json` never registered
   `pi/extensions/media.ts`, so its tools were not loaded.
-- **Fork-only MCP surfaces: `trailers` and `needs_decision`/`decide`**
-  (fork builds; stock HolyArrs 1.3.13 lacks them — no behavior change on
-  stock): the agent prefers these MCP surfaces when present and falls back
-  to today's paths when absent. Detection is one shared stdlib helper
+- **MCP surfaces: `trailers` and `needs_decision`/`decide`** (proposed
+  and built by this project; merged upstream into HolyArrs 1.3.28 —
+  HolyArrs/HolyArrs #1521, #1522 — so they are stock from 1.3.28 on;
+  older stock lacks them, with no behavior change there): the agent
+  prefers these MCP surfaces when present and falls back to today's paths
+  when absent. Upstream's merged version refines the decide surface:
+  an import with replace also waits for the person's approval (like
+  `stop`), and straight choices count toward the key's 5-actions/hour
+  cap. Widget rows linking to owner-approved websites (for the Fresh
+  Trailers hand-off to Jellyfin) likewise merged upstream (#1523),
+  with serve-time re-checking and full i18n for the outside-link label. Detection is one shared stdlib helper
   (`scripts/holyarrs_mcp.py`): JSON-RPC `initialize` + `tools/list` over
   `/api/v1/mcp` with the AI key, presence by tool name, cached per
   process; a failed probe means "absent", never an error to the owner.
